@@ -1,0 +1,5 @@
+# 只發佈網站檔案；Excel、章程 PDF、備份等都不上傳
+*
+!.gitignore
+!index.html
+!.nojekyll
