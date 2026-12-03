@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4F3EF" />
+  <title>115 輔大羽球新生盃 · 完賽證明</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #F3F2EE;
+      --card: #FFFFFF;
+      --ink: #161E2E;
+      --text-2: #555E6D;
+      --text-3: #88909E;
+      --line: #E3E1DA;
+      --line-2: #CCC9BF;
+      --sans: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --serif: "Noto Serif TC", serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, p { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; padding: 0; }
+
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    /* 頂部列 */
+    .topbar {
+      height: 58px;
+      background: rgba(255, 255, 255, 0.86);
+      border-bottom: 1px solid var(--line);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .back {
+      font-size: 13px;
+      color: var(--text-2);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #FFF;
+    }
+    .back:hover { border-color: var(--ink); color: var(--ink); }
+
+    /* 版面 */
+    .main {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 44px;
+      align-items: start;
+      padding: 36px 0 80px;
+    }
+
+    /* 左側預覽 */
+    .preview-col {
+      position: sticky;
+      top: 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      background: #EAE8E1;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 48px -20px rgba(22, 30, 46, 0.18), 0 0 0 1px rgba(22, 30, 46, 0.08);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .canvas-shell.has-photo { cursor: grab; touch-action: none; }
+    .canvas-shell.has-photo:active { cursor: grabbing; }
+    #certCanvas { display: block; width: 100%; height: 100%; }
+
+    /* IG 安全框參考線 */
+    .ig-guide {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .ig-guide.is-on { opacity: 1; }
+    .ig-zone {
+      padding: 10px 12px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.9);
+      background: rgba(22, 30, 46, 0.42);
+      display: flex;
+      justify-content: space-between;
+    }
+    /* IG 限動實際遮擋：上約 250px、下約 340px（以 1920 高計） */
+    .ig-zone:first-child { height: 13%; align-items: flex-start; }
+    .ig-zone:last-child { height: 17.7%; align-items: flex-end; }
+
+    .preview-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+    .text-btn {
+      font-size: 12px;
+      color: var(--text-2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #FFF;
+    }
+    .text-btn[aria-pressed="true"] {
+      border-color: var(--ink);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* 右側表單 */
+    .form-col {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding-top: 4px;
+    }
+    .form-head h1 {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .form-head p {
+      color: var(--text-2);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+    .field label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .input {
+      height: 42px;
+      padding: 0 13px;
+      border-radius: 9px;
+      border: 1px solid var(--line-2);
+      background: #FAF9F7;
+      font-size: 14.5px;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .input:focus {
+      outline: none;
+      border-color: var(--ink);
+      background: #FFF;
+    }
+    .input-wrap { position: relative; }
+    .input-wrap .input { width: 100%; padding-right: 34px; }
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      color: var(--text-3);
+      border-radius: 50%;
+    }
+    .clear-btn:hover { color: var(--ink); background: var(--line); }
+
+    /* 搜尋建議 */
+    .suggest {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 20;
+      background: #FFF;
+      border: 1px solid var(--line-2);
+      border-radius: 10px;
+      padding: 4px;
+      max-height: 210px;
+      overflow-y: auto;
+      box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.14);
+    }
+    .suggest button {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      text-align: left;
+    }
+    .suggest button:hover { background: #F4F3EF; }
+    .suggest small { color: var(--text-3); font-size: 12px; }
+
+    /* 膠囊按鈕 */
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line-2);
+      background: #FFF;
+      font-size: 13.5px;
+      color: var(--text-2);
+      transition: all 0.15s;
+    }
+    .chip:hover { border-color: var(--ink); color: var(--ink); }
+    .chip[aria-checked="true"], .chip.is-on {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFF;
+      font-weight: 500;
+    }
+    .roster-chips {
+      padding-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .roster-chips .chip {
+      height: 29px;
+      padding: 0 11px;
+      font-size: 12.5px;
+      border-radius: 999px;
+    }
+
+    /* 照片列 */
+    .photo-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .upload-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line-2);
+      background: #FAF9F7;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .upload-label:hover { border-color: var(--ink); background: #FFF; }
+    .zoom-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-2);
+      flex: 1;
+      min-width: 160px;
+    }
+    .zoom-wrap input[type="range"] { flex: 1; accent-color: var(--ink); }
+
+    .chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .chk input { accent-color: var(--ink); }
+
+    /* 動作按鈕 */
+    .actions {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+    }
+    .btn {
+      height: 46px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary { background: var(--ink); color: #FFF; }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-outline { background: #FFF; border: 1px solid var(--line-2); color: var(--ink); }
+    .btn-outline:hover { border-color: var(--ink); }
+
+    .mobile-actions { display: none; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #FFF;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 90;
+      pointer-events: none;
+    }
+
+    @media (max-width: 840px) {
+      .main {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 20px 0 calc(92px + env(safe-area-inset-bottom));
+      }
+      .preview-col {
+        position: relative;
+        top: 0;
+        max-width: 300px;
+        margin: 0 auto;
+        width: 100%;
+      }
+      .actions { display: none; }
+      .mobile-actions {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 10px;
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+        background: rgba(255, 255, 255, 0.94);
+        border-top: 1px solid var(--line);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+      }
+      .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+    }
+    @media (max-width: 540px) {
+      .wrap { padding: 0 16px; }
+      .row-2 { grid-template-columns: 1fr; }
+      .panel { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <span class="title">115 輔大羽球新生盃 · 完賽證明</span>
+      <a class="back" href="./index.html">返回時刻表</a>
+    </div>
+  </header>
+
+  <main class="wrap main">
+    <!-- 左：9:16 預覽 -->
+    <section class="preview-col" aria-label="完賽證明預覽">
+      <div class="canvas-shell" id="canvasShell">
+        <canvas id="certCanvas" width="1080" height="1920"></canvas>
+        <div class="ig-guide" id="igGuide" aria-hidden="true">
+          <div class="ig-zone"><span>IG 頂部介面區</span><span>安全範圍線</span></div>
+          <div class="ig-zone"><span>IG 底部回覆區</span><span>安全範圍線</span></div>
+        </div>
+      </div>
+      <div class="preview-meta">
+        <button type="button" class="text-btn" id="btnGuide" aria-pressed="false">顯示限動安全線</button>
+        <span style="font-family:var(--mono)">1080 × 1920 (9:16)</span>
+      </div>
+    </section>
+
+    <!-- 右：設定 -->
+    <section class="form-col">
+      <div class="form-head">
+        <h1>完賽證明製作</h1>
+        <p>輸入姓名自動帶入參賽組別，可直接下載或分享至限時動態。</p>
+      </div>
+
+      <div class="panel">
+        <div class="row-2">
+          <div class="field">
+            <label for="inName">選手姓名</label>
+            <div class="input-wrap">
+              <input class="input" id="inName" type="text" maxlength="20" placeholder="輸入姓名搜尋或直接填寫" autocomplete="off" />
+              <button type="button" class="clear-btn" id="btnClear" hidden aria-label="清除">✕</button>
+            </div>
+            <div class="suggest" id="suggestBox" hidden></div>
+          </div>
+
+          <div class="field">
+            <label for="inPartner">
+              <span>雙打搭檔（選填）</span>
+              <span class="chk"><input type="checkbox" id="chkDual" />並列主欄</span>
+            </label>
+            <input class="input" id="inPartner" type="text" maxlength="20" placeholder="單打免填" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="roster-chips" id="rosterChips" hidden></div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="inCategory">參賽組別</label>
+            <input class="input" id="inCategory" type="text" maxlength="28" value="新生男單" />
+          </div>
+
+          <div class="field">
+            <label for="inResult">成績／紀錄欄</label>
+            <input class="input" id="inResult" type="text" maxlength="20" value="完賽" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>證明類別</label>
+          <div class="chips" id="rankChips" role="radiogroup" aria-label="證明類別">
+            <button type="button" class="chip" role="radio" data-rank="finisher" aria-checked="true">完賽證明</button>
+            <button type="button" class="chip" role="radio" data-rank="champion" aria-checked="false">冠軍</button>
+            <button type="button" class="chip" role="radio" data-rank="runnerup" aria-checked="false">亞軍</button>
+            <button type="button" class="chip" role="radio" data-rank="third" aria-checked="false">季軍</button>
+            <button type="button" class="chip" role="radio" data-rank="semifinal" aria-checked="false">四強</button>
+            <button type="button" class="chip" role="radio" data-rank="staff" aria-checked="false">工作證明</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>賽場照片（選填）</label>
+          <div class="photo-bar">
+            <label class="upload-label" for="inPhoto">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+              <span id="photoLabel">加入照片</span>
+            </label>
+            <input type="file" id="inPhoto" accept="image/*" hidden />
+
+            <div class="zoom-wrap" id="zoomWrap" hidden>
+              <span>縮放</span>
+              <input type="range" id="rngZoom" min="100" max="240" value="100" />
+              <button type="button" class="text-btn" id="btnRemovePhoto">移除</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="btnShare">分享至限動 / 儲存圖片</button>
+        <button type="button" class="btn btn-outline" id="btnDownload">下載 PNG</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="mobile-actions">
+    <button type="button" class="btn btn-primary" id="btnShareM">分享至限動 / 存圖</button>
+    <button type="button" class="btn btn-outline" id="btnDownloadM">下載 PNG</button>
+  </div>
+
+  <div id="toastBox"></div>
+
+  <script>
+    /* 115 新生盃參賽名單 */
+    const ROSTER = {
+      "于承恩": [{ cat: "新生男雙", partner: "鄭品浩" }],
+      "文浩宇": [{ cat: "舊生男雙", partner: "陳炫叡" }],
+      "王亦歆": [{ cat: "舊生混雙", partner: "陳奕丞" }],
+      "王奕翔": [{ cat: "新生男單", partner: "" }],
+      "王柏森": [{ cat: "舊生男單", partner: "" }],
+      "王筠馨": [{ cat: "舊生男雙", partner: "辛冠佑" }, { cat: "舊生混雙", partner: "張宇綸" }],
+      "王靖喆": [{ cat: "新生男單", partner: "" }, { cat: "新生男雙", partner: "黃靖傑" }],
+      "王錦清": [{ cat: "新舊女單", partner: "" }],
+      "江雨璇": [{ cat: "新舊女雙", partner: "張子家" }],
+      "江崇旗": [{ cat: "新生男雙", partner: "吳昇彥" }, { cat: "新生混雙", partner: "吳沛綺" }],
+      "江翊瓏": [{ cat: "新生男單", partner: "" }],
+      "吳沛綺": [{ cat: "新生混雙", partner: "江崇旗" }],
+      "吳秀萍": [{ cat: "新舊女雙", partner: "陳茲瑜" }],
+      "吳昇彥": [{ cat: "新生男雙", partner: "江崇旗" }],
+      "利柏熹": [{ cat: "舊生男單", partner: "" }],
+      "李佩宸": [{ cat: "新舊女雙", partner: "林妤蓁" }],
+      "李芊穎": [{ cat: "新舊女雙", partner: "林庭妟" }],
+      "辛冠佑": [{ cat: "舊生男雙", partner: "王筠馨" }, { cat: "舊生男單", partner: "" }],
+      "林妤蓁": [{ cat: "新舊女雙", partner: "李佩宸" }],
+      "林姵儀": [{ cat: "舊生混雙", partner: "張恆" }, { cat: "新生混雙", partner: "許禾朋" }, { cat: "新舊女雙", partner: "陳軒慧" }],
+      "林庭妟": [{ cat: "新舊女雙", partner: "李芊穎" }],
+      "林哲甫": [{ cat: "舊生男雙", partner: "張自然" }],
+      "林珆安": [{ cat: "新舊女單", partner: "" }, { cat: "新生男雙", partner: "蔡磊" }],
+      "柯尚妍": [{ cat: "新生混雙", partner: "郭智揚" }],
+      "涂睿豪": [{ cat: "新生男雙", partner: "許禾朋" }],
+      "張子家": [{ cat: "新舊女雙", partner: "江雨璇" }],
+      "張少謙": [{ cat: "舊生男雙", partner: "張智博" }],
+      "張加民": [{ cat: "新生男單", partner: "" }],
+      "張宇綸": [{ cat: "舊生男單", partner: "" }, { cat: "舊生混雙", partner: "王筠馨" }],
+      "張自然": [{ cat: "舊生男雙", partner: "林哲甫" }],
+      "張恆": [{ cat: "舊生混雙", partner: "林姵儀" }],
+      "張智博": [{ cat: "舊生混雙", partner: "陳昀蓁" }, { cat: "舊生男雙", partner: "張少謙" }],
+      "張懷天": [{ cat: "舊生男單", partner: "" }, { cat: "舊生男雙", partner: "陳奕丞" }],
+      "莊譽翰": [{ cat: "新生男雙", partner: "楊言濬" }],
+      "許禾朋": [{ cat: "新生男單", partner: "" }, { cat: "新生男雙", partner: "涂睿豪" }, { cat: "新生混雙", partner: "林姵儀" }],
+      "許博皓": [{ cat: "舊生男單", partner: "" }],
+      "郭宥彣": [{ cat: "新生男單", partner: "" }, { cat: "新生男雙", partner: "陳奕霖" }],
+      "郭智揚": [{ cat: "新生男單", partner: "" }, { cat: "新生男雙", partner: "鍾孟津" }, { cat: "新生混雙", partner: "柯尚妍" }],
+      "陳奕丞": [{ cat: "舊生男雙", partner: "張懷天" }, { cat: "舊生混雙", partner: "王亦歆" }],
+      "陳奕霖": [{ cat: "新生男雙", partner: "郭宥彣" }],
+      "陳昀蓁": [{ cat: "新舊女單", partner: "" }, { cat: "舊生混雙", partner: "張智博" }],
+      "陳炫叡": [{ cat: "舊生男雙", partner: "文浩宇" }],
+      "陳竑銘": [{ cat: "新生男雙", partner: "褚樂惟" }],
+      "陳茲瑜": [{ cat: "新舊女雙", partner: "吳秀萍" }],
+      "陳祚研": [{ cat: "舊生男單", partner: "" }],
+      "陳軒慧": [{ cat: "新舊女雙", partner: "林姵儀" }],
+      "陳湘鈴": [{ cat: "新舊女雙", partner: "鍾孟津" }],
+      "陳楷元": [{ cat: "舊生男雙", partner: "謝鈞凱" }, { cat: "舊生混雙", partner: "黃嘉琦" }],
+      "黃千軒": [{ cat: "新生混雙", partner: "黃靖傑" }],
+      "黃家泰": [{ cat: "新生混雙", partner: "蔡磊" }],
+      "黃敦健": [{ cat: "舊生男雙", partner: "熊凱汶" }],
+      "黃嘉琦": [{ cat: "新舊女雙", partner: "謝思惠" }, { cat: "舊生混雙", partner: "陳楷元" }],
+      "黃靖傑": [{ cat: "新生男雙", partner: "王靖喆" }, { cat: "新生混雙", partner: "黃千軒" }],
+      "楊言濬": [{ cat: "新生男雙", partner: "莊譽翰" }],
+      "溫期安": [{ cat: "新生男單", partner: "" }, { cat: "新生男雙", partner: "賴奕安" }],
+      "熊凱汶": [{ cat: "舊生男雙", partner: "黃敦健" }],
+      "褚樂惟": [{ cat: "新生男雙", partner: "陳竑銘" }],
+      "劉容慈": [{ cat: "新舊女單", partner: "" }],
+      "劉嘉致": [{ cat: "舊生男單", partner: "" }],
+      "蔡磊": [{ cat: "新生男雙", partner: "林珆安" }, { cat: "新生混雙", partner: "黃家泰" }],
+      "鄭丞祐": [{ cat: "新生男單", partner: "" }],
+      "鄭品浩": [{ cat: "新生男雙", partner: "于承恩" }],
+      "賴奕安": [{ cat: "新生男雙", partner: "溫期安" }],
+      "謝思惠": [{ cat: "新舊女單", partner: "" }, { cat: "新舊女雙", partner: "黃嘉琦" }, { cat: "舊生混雙", partner: "鍾孟津" }],
+      "謝鈞凱": [{ cat: "舊生男雙", partner: "陳楷元" }],
+      "鍾孟津": [{ cat: "新生男雙", partner: "郭智揚" }, { cat: "新舊女雙", partner: "陳湘鈴" }, { cat: "舊生混雙", partner: "謝思惠" }]
+    };
+    const ALIASES = { "温期安": "溫期安", "陳畇蓁": "陳昀蓁", "鐘孟津": "鍾孟津" };
+    const NAMES = Object.keys(ROSTER);
+
+    const RANKS = {
+      finisher:  { title: "完 賽 證 明", en: "FINISHER CERTIFICATE",  res: "完賽" },
+      champion:  { title: "成績證明",   en: "CHAMPION · 1ST PLACE",  res: "第一名　冠軍" },
+      runnerup:  { title: "成績證明",   en: "RUNNER-UP · 2ND PLACE", res: "第二名　亞軍" },
+      third:     { title: "成績證明",   en: "3RD PLACE",             res: "第三名　季軍" },
+      semifinal: { title: "成績證明",   en: "SEMI-FINALIST",         res: "四強" },
+      staff:     { title: "工 作 證 明", en: "CERTIFICATE OF SERVICE", res: "大會工作人員" }
+    };
+
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+    const state = {
+      name: "",
+      partner: "",
+      dual: false,
+      category: "新生男單",
+      result: "完賽",
+      resultTouched: false,
+      rank: "finisher",
+      entryIdx: -1,
+      photo: null,
+      zoom: 1,
+      panX: 0,
+      panY: 0
+    };
+
+    function showToast(msg) {
+      const box = $("#toastBox");
+      box.innerHTML = `<div class="toast">${msg}</div>`;
+      clearTimeout(showToast.t);
+      showToast.t = setTimeout(() => { box.innerHTML = ""; }, 2200);
+    }
+
+    function drawTracked(ctx, text, x, y, gap = 0, align = "center") {
+      const chars = Array.from(String(text || ""));
+      if (!chars.length) return;
+      if (!gap) {
+        ctx.textAlign = align;
+        ctx.fillText(text, x, y);
+        return;
+      }
+      const ws = chars.map(c => ctx.measureText(c).width);
+      const total = ws.reduce((a, b) => a + b, 0) + gap * (chars.length - 1);
+      let cx = align === "center" ? x - total / 2 : align === "right" ? x - total : x;
+      ctx.textAlign = "left";
+      chars.forEach((c, i) => {
+        ctx.fillText(c, cx, y);
+        cx += ws[i] + gap;
+      });
+    }
+
+    function serialOf(name) {
+      const s = (name || "").trim();
+      if (!s) return "115-001";
+      const idx = NAMES.indexOf(s);
+      if (idx >= 0) return `115-${String(idx + 1).padStart(3, "0")}`;
+      let h = 100;
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 899 + 101;
+      return `115-${h}`;
+    }
+
+    function drawCover(ctx, img, x, y, w, h, zoom, panX, panY) {
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      if (!iw || !ih) return;
+      const sc = Math.max(w / iw, h / ih) * zoom;
+      const dw = iw * sc, dh = ih * sc;
+      const dx = x + (w - dw) / 2 + panX * Math.max(0, (dw - w) / 2);
+      const dy = y + (h - dh) / 2 + panY * Math.max(0, (dh - h) / 2);
+      ctx.drawImage(img, dx, dy, dw, dh);
+    }
+
+    // 斜放的羽球半場（BWF 比例：寬 6.1m × 網到底線 6.7m），極淡浮水印
+    function drawHalfCourt(ctx, x, y, w, h, centerX, centerY) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+
+      const m = 112;                     // 1m = 112px
+      const cw = 6.1 * m, ch = 6.7 * m;
+      const side = 0.46 * m;             // 單打邊線內縮
+      const longSvc = 0.76 * m;          // 雙打發球長線（距底線）
+      const shortSvc = 1.98 * m;         // 前發球線（距網）
+
+      ctx.translate(centerX, centerY);
+      ctx.rotate(-0.32);                 // 約 18° 斜放
+      const l = -cw / 2, t = -ch / 2;    // t = 球網，t + ch = 底線
+
+      ctx.strokeStyle = "rgba(22, 30, 46, 0.04)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      // 外框（雙打邊線＋底線）
+      ctx.moveTo(l, t); ctx.lineTo(l, t + ch); ctx.lineTo(l + cw, t + ch); ctx.lineTo(l + cw, t);
+      // 單打邊線
+      ctx.moveTo(l + side, t); ctx.lineTo(l + side, t + ch);
+      ctx.moveTo(l + cw - side, t); ctx.lineTo(l + cw - side, t + ch);
+      // 前發球線、雙打發球長線
+      ctx.moveTo(l, t + shortSvc); ctx.lineTo(l + cw, t + shortSvc);
+      ctx.moveTo(l, t + ch - longSvc); ctx.lineTo(l + cw, t + ch - longSvc);
+      // 中線
+      ctx.moveTo(0, t + shortSvc); ctx.lineTo(0, t + ch);
+      ctx.stroke();
+
+      // 球網
+      ctx.strokeStyle = "rgba(22, 30, 46, 0.05)";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([12, 9]);
+      ctx.beginPath();
+      ctx.moveTo(l - 24, t); ctx.lineTo(l + cw + 24, t);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.restore();
+    }
+
+    // 羽球線稿圖示
+    function drawShuttle(ctx, cx, cy, s, color, rot = 0) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = Math.max(1.5, s * 0.045);
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      const br = s * 0.17;               // 球頭半徑
+      const baseY = s * 0.32;
+      const botY = baseY - s * 0.07;     // 羽毛根部
+      const topY = -s * 0.5;
+      const topHalf = s * 0.42;
+      const halfAt = yy => br + (topHalf - br) * (botY - yy) / (botY - topY);
+
+      // 軟木球頭
+      ctx.beginPath();
+      ctx.moveTo(br, baseY);
+      ctx.arc(0, baseY, br, 0, Math.PI);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(-br, botY, br * 2, baseY - botY);
+
+      // 羽毛外輪廓
+      ctx.beginPath();
+      ctx.moveTo(-br, botY);
+      ctx.lineTo(-topHalf, topY);
+      ctx.quadraticCurveTo(0, topY - s * 0.09, topHalf, topY);
+      ctx.lineTo(br, botY);
+      ctx.stroke();
+
+      // 羽桿
+      ctx.beginPath();
+      [-0.5, 0, 0.5].forEach(t => {
+        ctx.moveTo(br * t * 1.4, botY);
+        ctx.lineTo(topHalf * t * 1.15, topY - s * 0.04 * (1 - Math.abs(t)));
+      });
+      // 綁線
+      const ry = botY - (botY - topY) * 0.42;
+      ctx.moveTo(-halfAt(ry), ry);
+      ctx.lineTo(halfAt(ry), ry);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // 標題上方飾線：── 羽球 ──
+    function drawShuttleOrnament(ctx, cx, cy, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 190, cy); ctx.lineTo(cx - 52, cy);
+      ctx.moveTo(cx + 52, cy); ctx.lineTo(cx + 190, cy);
+      ctx.stroke();
+      ctx.fillStyle = color;
+      [cx - 198, cx + 198].forEach(px => {
+        ctx.beginPath();
+        ctx.arc(px, cy, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+      drawShuttle(ctx, cx, cy, 66, color, 0.42);
+    }
+
+    // 頁尾：英文校名
+    function drawFujenFooter(ctx, W, y, ACCENT, MUTED) {
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = MUTED;
+      ctx.font = '500 14px "Inter", sans-serif';
+      drawTracked(ctx, "FU JEN CATHOLIC UNIVERSITY · BADMINTON CLUB", W / 2, y, 3.2, "center");
+    }
+
+    // 單枚乾淨朱紅方印（「輔仁大學羽球社印」）
+    function drawRedSeal(ctx, cx, cy, size) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.03);
+
+      const half = size / 2;
+      const red = "rgba(182, 42, 35, 0.82)";
+      ctx.strokeStyle = red;
+      ctx.fillStyle = red;
+
+      ctx.lineWidth = 3.2;
+      ctx.strokeRect(-half, -half, size, size);
+
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-half + 6, -half + 6, size - 12, size - 12);
+      ctx.beginPath();
+      ctx.moveTo(0, -half + 6);
+      ctx.lineTo(0, half - 6);
+      ctx.stroke();
+
+      ctx.font = `600 ${Math.round(size * 0.185)}px "Noto Serif TC", serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const rCol = ["輔", "仁", "大", "學"];
+      const lCol = ["羽", "球", "社", "印"];
+      const step = (size - 24) / 4;
+      const y0 = -half + 12 + step / 2;
+      const xOff = (half - 6) / 2;
+
+      rCol.forEach((ch, i) => ctx.fillText(ch, xOff, y0 + i * step));
+      lCol.forEach((ch, i) => ctx.fillText(ch, -xOff, y0 + i * step));
+
+      ctx.restore();
+    }
+
+    /* ===================== 主繪製：留白、乾淨、正式白底證書 ===================== */
+    const canvas = $("#certCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function render() {
+      const W = 1080, H = 1920;
+      ctx.textBaseline = "alphabetic";
+      const INK = "#161E2E";
+      const SUB = "#5A6270";
+      const MUTED = "#8A919E";
+      const LINE = "#E2E0D8";
+      const ACCENT = "#8C6D32";
+
+      const R = RANKS[state.rank] || RANKS.finisher;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 外層溫潤淺灰白底襯，突顯中間純白證書紙張
+      ctx.fillStyle = "#EAE8E1";
+      ctx.fillRect(0, 0, W, H);
+
+      // 主證書白紙（y: 148 .. 1772，避開 IG 上下遮擋區）
+      const sx = 64, sy = 148, sw = W - 128, sh = 1624;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(22, 30, 46, 0.07)";
+      ctx.shadowBlur = 30;
+      ctx.shadowOffsetY = 8;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(sx, sy, sw, sh);
+      ctx.restore();
+
+      // 頂部深藍細壓邊（台灣路跑證書俐落識別）
+      ctx.fillStyle = INK;
+      ctx.fillRect(sx, sy, sw, 8);
+
+      // 內層極細單線框
+      const ix = sx + 34, iy = sy + 38, iw = sw - 68, ih = sh - 72;
+      // 斜放半場浮水印：無照片版放中下方，有照片版避開照片
+      if (state.photo) drawHalfCourt(ctx, ix, iy, iw, ih, 640, 1300);
+      else drawHalfCourt(ctx, ix, iy, iw, ih, 610, 1080);
+      ctx.strokeStyle = "#D6D3C9";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(ix, iy, iw, ih);
+
+      const mx = 152; // 內文左右對齊線（寬度 776px，大面積留白）
+      const mw = W - mx * 2;
+
+      const playerName = (state.name || "").trim() || "王小明";
+      const isPlaceholder = !(state.name || "").trim();
+      const partner = (state.partner || "").trim();
+      // 「全部兼項」有多位搭檔時不並列主欄
+      const multiPartner = state.entryIdx === -1 && partner.includes("（");
+      const dual = state.dual && !!partner && !multiPartner;
+      const hero = dual ? `${playerName}・${partner}` : playerName;
+      const drawPartnerLine = (y, maxSize) => {
+        const txt = `搭檔　${partner}`;
+        let pf = maxSize;
+        while (pf > 16) {
+          ctx.font = `400 ${pf}px "Noto Sans TC", sans-serif`;
+          if (ctx.measureText(txt).width + txt.length * 1.5 <= mw) break;
+          pf -= 1;
+        }
+        ctx.fillStyle = SUB;
+        drawTracked(ctx, txt, W / 2, y, 1.5, "center");
+      };
+      const cat = (state.category || "新生男單").trim();
+      const res = (state.result || R.res).trim();
+      const noStr = `NO. ${serialOf(state.name)}`;
+
+      ctx.textBaseline = "alphabetic";
+
+      if (!state.photo) {
+        /* ---------- 版式一：純白極簡正式證書 ---------- */
+
+        // 1. 頂部賽會名稱與編號
+        ctx.fillStyle = SUB;
+        ctx.font = '500 23px "Noto Sans TC", sans-serif';
+        ctx.textAlign = "left";
+        ctx.fillText("115 學年度輔大羽球新生盃", mx, 272);
+
+        ctx.fillStyle = MUTED;
+        ctx.font = '400 20px "JetBrains Mono", monospace';
+        ctx.textAlign = "right";
+        ctx.fillText(noStr, W - mx, 272);
+
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(mx, 298);
+        ctx.lineTo(W - mx, 298);
+        ctx.stroke();
+
+        // 2. 羽球飾線＋證明標題
+        drawShuttleOrnament(ctx, W / 2, 356, ACCENT);
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = INK;
+        const titleChars = R.title.replace(/\s+/g, "");
+        ctx.font = '600 56px "Noto Serif TC", serif';
+        drawTracked(ctx, titleChars, W / 2, 462, 18, "center");
+
+        ctx.fillStyle = ACCENT;
+        ctx.font = '500 15px "Inter", sans-serif';
+        drawTracked(ctx, R.en, W / 2, 504, 4.2, "center");
+
+        // 3. 選手姓名（核心視覺焦點，上下充足留白）
+        let nf = dual ? 68 : 94;
+        while (nf > 40) {
+          ctx.font = `600 ${nf}px "Noto Serif TC", serif`;
+          if (ctx.measureText(hero).width + hero.length * 8 <= mw - 20) break;
+          nf -= 4;
+        }
+        ctx.fillStyle = isPlaceholder ? "#B8BDC7" : INK;
+        ctx.font = `600 ${nf}px "Noto Serif TC", serif`;
+        drawTracked(ctx, hero, W / 2, 742, nf >= 70 ? 10 : 4, "center");
+
+        if (partner && !dual) drawPartnerLine(808, 25);
+
+        // 4. 乾淨四列橫線成績表（無多餘格框與英文贅字）
+        const rows = [
+          ["參賽組別", cat, false],
+          ["完賽紀錄", res, state.rank !== "finisher" && state.rank !== "staff"],
+          ["比賽日期", "115 年 12 月 7 日", false],
+          ["比賽地點", "新北市 葉羽運動球館", false]
+        ];
+        drawCleanRows(ctx, mx, 948, mw, 92, rows, INK, SUB, ACCENT, LINE);
+
+        // 5. 底部落款與單枚朱紅印信（上移至 IG 安全範圍內）
+        drawSignOff(ctx, mx, 1416, mw, INK, SUB, MUTED);
+
+        // 6. 英文校名頁尾
+        drawFujenFooter(ctx, W, 1700, ACCENT, MUTED);
+
+      } else {
+        /* ---------- 版式二：上方照片 ＋ 下方純白正式證書 ---------- */
+
+        // 1. 上方內嵌照片區
+        const px = ix + 28, py = iy + 28, pw = iw - 56, ph = 640;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(px, py, pw, ph);
+        ctx.clip();
+        drawCover(ctx, state.photo, px, py, pw, ph, state.zoom, state.panX, state.panY);
+        ctx.restore();
+
+        // 2. 賽會抬頭與證明別
+        ctx.fillStyle = SUB;
+        ctx.font = '500 22px "Noto Sans TC", sans-serif';
+        ctx.textAlign = "left";
+        ctx.fillText("115 學年度輔大羽球新生盃", mx, 916);
+
+        ctx.fillStyle = ACCENT;
+        ctx.font = '600 23px "Noto Serif TC", serif';
+        ctx.textAlign = "right";
+        const tTitle = R.title.replace(/\s+/g, "");
+        ctx.fillText(tTitle, W - mx, 916);
+        drawShuttle(ctx, W - mx - ctx.measureText(tTitle).width - 26, 906, 30, ACCENT, 0.42);
+        ctx.textBaseline = "alphabetic";
+
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(mx, 940);
+        ctx.lineTo(W - mx, 940);
+        ctx.stroke();
+
+        // 3. 選手姓名
+        let nf = dual ? 58 : 76;
+        while (nf > 38) {
+          ctx.font = `600 ${nf}px "Noto Serif TC", serif`;
+          if (ctx.measureText(hero).width + hero.length * 6 <= mw - 20) break;
+          nf -= 4;
+        }
+        ctx.fillStyle = isPlaceholder ? "#B8BDC7" : INK;
+        ctx.font = `600 ${nf}px "Noto Serif TC", serif`;
+        drawTracked(ctx, hero, W / 2, 1068, 8, "center");
+
+        if (partner && !dual) drawPartnerLine(1120, 23);
+
+        // 4. 三列精簡成績表
+        const rows = [
+          ["參賽組別", cat, false],
+          ["完賽紀錄", res, state.rank !== "finisher" && state.rank !== "staff"],
+          ["日期地點", "115.12.07 · 葉羽運動球館", false]
+        ];
+        drawCleanRows(ctx, mx, 1178, mw, 84, rows, INK, SUB, ACCENT, LINE);
+
+        // 5. 底部落款與朱紅印信
+        drawSignOff(ctx, mx, 1452, mw, INK, SUB, MUTED);
+
+        // 6. 英文校名頁尾
+        drawFujenFooter(ctx, W, 1700, ACCENT, MUTED);
+      }
+    }
+
+    function drawCleanRows(ctx, x, y, w, rowH, rows, INK, SUB, ACCENT, LINE) {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w, y);
+      ctx.stroke();
+
+      rows.forEach(([label, val, isHighlight], idx) => {
+        const ry = y + idx * rowH;
+        const textY = ry + rowH * 0.62;
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = SUB;
+        ctx.font = '400 23px "Noto Sans TC", sans-serif';
+        ctx.fillText(label, x + 4, textY);
+
+        let vf = 26;
+        while (vf > 18) {
+          ctx.font = `500 ${vf}px "Noto Sans TC", sans-serif`;
+          if (ctx.measureText(val).width <= w - 180) break;
+          vf -= 2;
+        }
+        ctx.textAlign = "right";
+        ctx.fillStyle = isHighlight ? ACCENT : INK;
+        ctx.fillText(val, x + w - 4, textY);
+
+        ctx.strokeStyle = idx === rows.length - 1 ? INK : LINE;
+        ctx.lineWidth = idx === rows.length - 1 ? 1.4 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, ry + rowH);
+        ctx.lineTo(x + w, ry + rowH);
+        ctx.stroke();
+      });
+    }
+
+    function drawSignOff(ctx, x, y, w, INK, SUB, MUTED) {
+      ctx.textAlign = "left";
+      ctx.fillStyle = INK;
+      ctx.font = '500 22px "Noto Serif TC", serif';
+      ctx.fillText("主辦單位　輔仁大學羽球社", x, y + 36);
+
+      ctx.fillStyle = SUB;
+      ctx.font = '400 19px "Noto Serif TC", serif';
+      ctx.fillText("指導單位　輔仁大學課外活動指導組", x, y + 74);
+
+      ctx.fillStyle = MUTED;
+      ctx.font = '400 18px "Noto Serif TC", serif';
+      ctx.fillText("中華民國 115 年 12 月 7 日", x, y + 112);
+
+      drawRedSeal(ctx, x + w - 58, y + 62, 108);
+    }
+
+    /* ===================== 互動邏輯 ===================== */
+    function findPlayer(raw) {
+      const s = String(raw || "").trim();
+      const key = ALIASES[s] || s;
+      return ROSTER[key] ? { name: key, entries: ROSTER[key] } : null;
+    }
+
+    function applyEntry(idx, entries) {
+      state.entryIdx = idx;
+      if (idx === -1) {
+        state.category = [...new Set(entries.map(e => e.cat))].join("・");
+        // 全部兼項：每位搭檔後面標出是哪個組別，避免看不出誰跟誰搭
+        state.partner = entries.filter(e => e.partner).map(e => `${e.partner}（${e.cat}）`).join("　");
+      } else if (entries[idx]) {
+        state.category = entries[idx].cat;
+        state.partner = entries[idx].partner || "";
+      }
+      $("#inCategory").value = state.category;
+      $("#inPartner").value = state.partner;
+    }
+
+    function renderEntryChips(entries) {
+      const box = $("#rosterChips");
+      if (!entries || entries.length <= 1) {
+        box.hidden = true;
+        return;
+      }
+      box.hidden = false;
+      const html = entries.map((e, i) => {
+        const lbl = e.partner ? `${e.cat}（${e.partner}）` : e.cat;
+        return `<button type="button" class="chip${state.entryIdx === i ? " is-on" : ""}" data-idx="${i}">${lbl}</button>`;
+      });
+      html.push(`<button type="button" class="chip${state.entryIdx === -1 ? " is-on" : ""}" data-idx="-1">全部兼項（一張）</button>`);
+      box.innerHTML = html.join("");
+    }
+
+    function selectPlayer(name) {
+      const entries = ROSTER[name];
+      if (!entries) return;
+      state.name = name;
+      $("#inName").value = name;
+      $("#btnClear").hidden = false;
+      applyEntry(0, entries);
+      renderEntryChips(entries);
+      $("#suggestBox").hidden = true;
+      render();
+    }
+
+    function updateSuggest() {
+      const raw = $("#inName").value.trim();
+      const box = $("#suggestBox");
+      if (!raw) { box.hidden = true; return; }
+      const q = (ALIASES[raw] || raw).toLowerCase();
+      const list = NAMES.filter(n => n.toLowerCase().includes(q)).slice(0, 7);
+      if (!list.length || (list.length === 1 && list[0] === raw)) {
+        box.hidden = true;
+        return;
+      }
+      box.hidden = false;
+      box.innerHTML = list.map(n => {
+        const info = ROSTER[n].map(e => e.cat).join("・");
+        return `<button type="button" data-pick="${n}"><span>${n}</span><small>${info}</small></button>`;
+      }).join("");
+    }
+
+    // Google Fonts 的中文字體依字元分段下載；先把要畫的字載好，避免輸出時變成系統字
+    const FIXED_TEXT = "115學年度輔大羽球新生盃完賽證明成績工作主辦單位輔仁大學羽球社印指導課外活動組中華民國年月日真善美聖參賽組別紀錄比賽日期地點新北市葉運動館搭檔王小明第一二三名冠亞季軍四強會人員";
+    async function ensureFonts() {
+      if (!document.fonts || !document.fonts.load) return;
+      const txt = FIXED_TEXT + [state.name, state.partner, state.category, state.result].join("");
+      const faces = ['600 56px "Noto Serif TC"', '500 22px "Noto Serif TC"', '400 19px "Noto Serif TC"',
+                     '400 23px "Noto Sans TC"', '500 26px "Noto Sans TC"'];
+      await Promise.all(faces.map(f => document.fonts.load(f, txt).catch(() => {})));
+    }
+    function renderWhenFontsReady() {
+      ensureFonts().then(render);
+    }
+
+    async function toBlob() {
+      await ensureFonts();
+      render();
+      return new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(), "image/png", 1));
+    }
+
+    function fileName() {
+      const who = (state.name || "完賽證明").trim().replace(/[\\/:*?"<>|\s]+/g, "_");
+      return `115輔大羽球新生盃_${who}.png`;
+    }
+
+    async function download() {
+      const blob = await toBlob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName();
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast("已下載 PNG");
+    }
+
+    async function share() {
+      try {
+        const blob = await toBlob();
+        const file = new File([blob], fileName(), { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: "115 輔大羽球新生盃 · 完賽證明" });
+          return;
+        }
+        await download();
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+        await download();
+      }
+    }
+
+    function init() {
+      const params = new URLSearchParams(location.search);
+      const initial = params.get("player") || (() => {
+        try { return localStorage.getItem("fjuCup115.trackedPlayer") || ""; } catch (e) { return ""; }
+      })();
+      if (initial) {
+        const found = findPlayer(initial);
+        if (found) selectPlayer(found.name);
+        else {
+          state.name = initial;
+          $("#inName").value = initial;
+          $("#btnClear").hidden = false;
+        }
+      }
+
+      $("#btnGuide").addEventListener("click", e => {
+        const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+        e.currentTarget.setAttribute("aria-pressed", String(on));
+        $("#igGuide").classList.toggle("is-on", on);
+      });
+
+      $("#inName").addEventListener("input", e => {
+        state.name = e.target.value;
+        $("#btnClear").hidden = !state.name;
+        const found = findPlayer(state.name);
+        if (found) {
+          applyEntry(0, found.entries);
+          renderEntryChips(found.entries);
+        } else {
+          $("#rosterChips").hidden = true;
+        }
+        updateSuggest();
+        render();
+      });
+      $("#inName").addEventListener("focus", updateSuggest);
+      document.addEventListener("click", e => {
+        if (!e.target.closest("#inName") && !e.target.closest("#suggestBox")) $("#suggestBox").hidden = true;
+      });
+      $("#suggestBox").addEventListener("click", e => {
+        const b = e.target.closest("[data-pick]");
+        if (b) selectPlayer(b.dataset.pick);
+      });
+      $("#btnClear").addEventListener("click", () => {
+        state.name = "";
+        $("#inName").value = "";
+        $("#btnClear").hidden = true;
+        $("#rosterChips").hidden = true;
+        render();
+        $("#inName").focus();
+      });
+
+      $("#rosterChips").addEventListener("click", e => {
+        const b = e.target.closest("[data-idx]");
+        if (!b) return;
+        const found = findPlayer(state.name);
+        if (!found) return;
+        applyEntry(Number(b.dataset.idx), found.entries);
+        renderEntryChips(found.entries);
+        render();
+      });
+
+      $("#inPartner").addEventListener("input", e => { state.partner = e.target.value; render(); });
+      $("#chkDual").addEventListener("change", e => { state.dual = e.target.checked; render(); });
+      $("#inCategory").addEventListener("input", e => { state.category = e.target.value; render(); });
+      $("#inResult").addEventListener("input", e => {
+        state.result = e.target.value;
+        state.resultTouched = true;
+        render();
+      });
+
+      $("#rankChips").addEventListener("click", e => {
+        const b = e.target.closest("[data-rank]");
+        if (!b) return;
+        state.rank = b.dataset.rank;
+        $$("#rankChips .chip").forEach(c => c.setAttribute("aria-checked", String(c === b)));
+        if (!state.resultTouched) {
+          state.result = RANKS[state.rank].res;
+          $("#inResult").value = state.result;
+        }
+        render();
+      });
+
+      $("#inPhoto").addEventListener("change", e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const url = URL.createObjectURL(f);
+        const img = new Image();
+        img.onload = () => {
+          if (state.photo && state.photo._u) URL.revokeObjectURL(state.photo._u);
+          img._u = url;
+          state.photo = img;
+          state.zoom = 1; state.panX = 0; state.panY = 0;
+          $("#rngZoom").value = "100";
+          $("#photoLabel").textContent = "更換照片";
+          $("#zoomWrap").hidden = false;
+          $("#canvasShell").classList.add("has-photo");
+          render();
+        };
+        img.src = url;
+        e.target.value = "";
+      });
+
+      $("#rngZoom").addEventListener("input", e => {
+        state.zoom = Number(e.target.value) / 100;
+        render();
+      });
+
+      $("#btnRemovePhoto").addEventListener("click", () => {
+        if (state.photo && state.photo._u) URL.revokeObjectURL(state.photo._u);
+        state.photo = null;
+        $("#photoLabel").textContent = "加入照片";
+        $("#zoomWrap").hidden = true;
+        $("#canvasShell").classList.remove("has-photo");
+        render();
+      });
+
+      // 拖曳調整照片位置
+      const shell = $("#canvasShell");
+      let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
+      shell.addEventListener("pointerdown", e => {
+        if (!state.photo) return;
+        drag = true; sx = e.clientX; sy = e.clientY; ox = state.panX; oy = state.panY;
+        shell.setPointerCapture(e.pointerId);
+      });
+      shell.addEventListener("pointermove", e => {
+        if (!drag || !state.photo) return;
+        const r = shell.getBoundingClientRect();
+        state.panX = Math.max(-1, Math.min(1, ox + (e.clientX - sx) / (r.width * 0.4)));
+        state.panY = Math.max(-1, Math.min(1, oy + (e.clientY - sy) / (r.height * 0.25)));
+        render();
+      });
+      shell.addEventListener("pointerup", () => { drag = false; });
+      shell.addEventListener("pointercancel", () => { drag = false; });
+
+      $("#btnShare").addEventListener("click", share);
+      $("#btnShareM").addEventListener("click", share);
+      $("#btnDownload").addEventListener("click", download);
+      $("#btnDownloadM").addEventListener("click", download);
+
+      render();
+      renderWhenFontsReady();
+      // 輸入新文字後補載字型再重畫一次
+      let fontTimer = 0;
+      document.addEventListener("input", () => {
+        clearTimeout(fontTimer);
+        fontTimer = setTimeout(renderWhenFontsReady, 250);
+      });
+      document.addEventListener("click", e => {
+        if (e.target.closest("[data-pick], [data-idx], [data-rank]")) renderWhenFontsReady();
+      });
+    }
+
+    addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>

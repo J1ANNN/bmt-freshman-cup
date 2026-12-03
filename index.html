@@ -767,7 +767,10 @@
           <h1 class="display">選手查詢</h1>
           <p class="page-lead">輸入名字查看你的所有場次，也可以設為追蹤。時間為大會預排，實際上場以廣播與唱名為主。</p>
         </div>
-        <div class="muted small">顯示 <b class="num t-gold" id="searchCount">65</b> / <span class="num" id="searchTotal">65</span> 場</div>
+        <div class="head-actions">
+          <a class="btn btn-ghost btn-sm" id="btnCert" href="./certificate.html"><span class="i" data-i="star"></span>製作完賽證明</a>
+          <div class="muted small">顯示 <b class="num t-gold" id="searchCount">65</b> / <span class="num" id="searchTotal">65</span> 場</div>
+        </div>
       </div>
       <div class="track card reveal" id="trackBox" style="--i:1" hidden></div>
       <div class="reveal" style="--i:2">
@@ -993,6 +996,7 @@
   <footer class="footer">
     <div class="wrap">
       <span>115 學年度輔大羽球新生盃 · 主辦 輔仁大學羽球社</span>
+      <a class="footer-link" href="./certificate.html">製作完賽證明 →</a>
       <span>賽程以大會廣播、唱名與現場賽程為主</span>
     </div>
   </footer>
@@ -1720,7 +1724,12 @@
       moveIndicator(seg, $('.seg-indicator', seg), active);
     }
 
+    function updateCertLink(kw) {
+      const name = kw && PLAYERS.has(kw) ? kw : tracked;
+      const el = $('#btnCert'); if (el) el.href = './certificate.html' + (name ? `?player=${encodeURIComponent(name)}` : '');
+    }
     function renderTrack(kw) {
+      updateCertLink(kw);
       const can = kw && PLAYERS.has(kw) && kw !== tracked;
       $('#btnTrack').hidden = !can;
       if (can) $('#btnTrack .lbl').textContent = `追蹤 ${kw}`;
@@ -1743,6 +1752,7 @@
         }).join('')}</div>
         <div class="track-actions">
           <button class="btn btn-sm btn-ghost" data-act="mark">在時刻表標示</button>
+          <a class="btn btn-sm btn-ghost" href="./certificate.html?player=${encodeURIComponent(tracked)}">${icon('star', 14)}製作完賽證明</a>
           <button class="btn btn-sm btn-quiet" data-act="untrack">取消追蹤</button>
         </div>`;
     }
