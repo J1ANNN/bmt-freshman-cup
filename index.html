@@ -384,6 +384,25 @@
       .courts { grid-auto-columns: 70%; margin: 0 -18px; padding: 4px 18px 10px; scroll-padding: 0 18px; gap: 12px; }
     }
 
+    /* ===================== 首頁快速追蹤 ===================== */
+    .qt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; align-items: center; padding: 24px 28px; margin-bottom: 22px; border-color: rgba(217, 183, 126, .3); background: linear-gradient(115deg, var(--gold-soft), transparent 60%), var(--surface); }
+    .qt .eyebrow { color: var(--gold); display: flex; gap: 7px; align-items: center; letter-spacing: .14em; }
+    .qt-title { font-size: 22px; font-weight: 400; margin-top: 6px; letter-spacing: .02em; }
+    .qt-sub { font-size: 13px; color: var(--text-3); margin-top: 4px; line-height: 1.6; }
+    .qt-form { display: flex; gap: 10px; align-items: center; }
+    .qt-form .search { flex: 1; min-width: 0; }
+    .qt-form .btn { height: 54px; padding: 0 24px; border-radius: 16px; font-size: 15px; }
+    .qt-msg { font-size: 13px; color: var(--text-2); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .qt-msg:empty { display: none; }
+    .qt-msg .err { color: var(--text-2); }
+    .qt-next { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; font-size: 13.5px; color: var(--text-2); }
+    .qt-next .t { font-size: 26px; font-weight: 300; color: var(--text); font-variant-numeric: tabular-nums; }
+    .qt-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    @media (max-width: 760px) {
+      .qt { grid-template-columns: 1fr; gap: 16px; padding: 20px; }
+      .qt-form .btn { padding: 0 18px; }
+    }
+
     /* ===================== 查詢 ===================== */
     .search-row { display: flex; gap: 10px; align-items: center; }
     .search { position: relative; flex: 1; min-width: 0; }
@@ -688,6 +707,9 @@
           <h1 class="display">大賽時刻表</h1>
         </div>
       </div>
+
+      <section class="qt card reveal" id="quickTrack" style="--i:1" aria-label="追蹤我的賽程"></section>
+      <datalist id="playerList"></datalist>
 
       <div class="notice reveal" style="--i:1" role="note">
         <div class="notice-icon"><span class="i" data-i="megaphone" data-s="24"></span></div>
@@ -1493,6 +1515,7 @@
       tracked = name;
       try { name ? localStorage.setItem(TRACK_KEY, name) : localStorage.removeItem(TRACK_KEY); } catch (e) {}
       renderSearch();
+      renderQuickTrack();
       toast(name ? `已追蹤 ${name}` : '已取消追蹤');
     }
     function hl(text, kw) {
@@ -1800,6 +1823,72 @@
           ${resultOf(m).status !== '未開打' ? `<div style="grid-column:1/-1">${resultHTML(m)}</div>` : ''}
         </div>`).join('');
     }
+    /* ---------- 首頁快速追蹤 ---------- */
+    let qtEditing = false;
+    function renderQuickTrack(msg = '') {
+      const box = $('#quickTrack');
+      if (tracked && PLAYERS.has(tracked) && !qtEditing) {
+        const mine = MATCHES.filter(m => m.players.includes(tracked));
+        const next = mine.find(m => !resultOf(m).done);
+        const done = mine.filter(m => resultOf(m).done).length;
+        box.innerHTML = `
+          <div>
+            <div class="eyebrow">${icon('star', 12)}已追蹤</div>
+            <div class="qt-title">${esc(tracked)}</div>
+            <div class="qt-sub">共 ${mine.length} 場${done ? ` · 已完成 ${done} 場` : ''} · 實際上場以唱名為準</div>
+          </div>
+          <div>
+            ${next
+              ? `<div class="qt-next"><span class="t">${next.start}</span><span>下一場 · 場地 ${next.court}</span><span>${esc(next.cat)} ${esc(next.grp)} 組 · vs ${esc(opponentOf(next, tracked))}</span></div>`
+              : `<div class="qt-next"><span>上午循環賽場次已全部完成，辛苦了！</span></div>`}
+            <div class="qt-actions">
+              <button class="btn btn-sm btn-primary" data-qt="view">${icon('search', 14)}查看我的賽程</button>
+              <button class="btn btn-sm btn-ghost" data-qt="mark">在時刻表標示</button>
+              <button class="btn btn-sm btn-quiet" data-qt="change">換人追蹤</button>
+            </div>
+          </div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div>
+          <div class="eyebrow">${icon('star', 12)}追蹤我的賽程</div>
+          <div class="qt-title">輸入名字，馬上看到你的場次</div>
+          <div class="qt-sub">追蹤後下次打開網站會直接顯示你的下一場（只存在這台裝置）。</div>
+        </div>
+        <div>
+          <form class="qt-form" id="qtForm" autocomplete="off">
+            <div class="search">
+              <span class="i i-search" data-i="search" data-s="18">${icon('search', 18)}</span>
+              <input type="search" id="qtInput" list="playerList" placeholder="輸入你的姓名" aria-label="輸入你的姓名" enterkeyhint="go" />
+            </div>
+            <button class="btn btn-primary" type="submit">${icon('star', 16)}追蹤</button>
+          </form>
+          <div class="qt-msg" id="qtMsg">${msg}</div>
+        </div>`;
+    }
+    function submitQuickTrack(raw) {
+      const kw = raw.replace(/\s+/g, '');
+      if (!kw) { $('#qtInput').focus(); return; }
+      let name = PLAYERS.has(kw) ? kw : '';
+      if (!name) {
+        const cand = [...PLAYERS].filter(p => p.includes(kw) || p.toLowerCase().includes(kw.toLowerCase()));
+        if (cand.length === 1) name = cand[0];
+        else {
+          const val = raw;
+          renderQuickTrack(cand.length
+            ? `<span>你是要找：</span>${cand.slice(0, 10).map(n => `<button type="button" class="chip" data-qt-pick="${esc(n)}">${esc(n)}</button>`).join('')}`
+            : `<span class="err">找不到「${esc(kw)}」，請輸入與報名表相同的姓名。</span>`);
+          $('#qtInput').value = val;
+          $('#qtInput').focus();
+          return;
+        }
+      }
+      qtEditing = false;
+      setTracked(name);
+      focusP = name;
+      searchPlayer(name);
+    }
+
     function searchPlayer(name) {
       $('#searchInput').value = name;
       if (activeTab !== 'search') switchTab('search'); else renderSearch();
@@ -1860,6 +1949,17 @@
         if (a.dataset.act === 'mark') { focusP = tracked; switchTab('schedule'); }
       });
 
+      $('#quickTrack').addEventListener('submit', e => { e.preventDefault(); submitQuickTrack($('#qtInput').value); });
+      $('#quickTrack').addEventListener('click', e => {
+        const pick = e.target.closest('[data-qt-pick]');
+        if (pick) { submitQuickTrack(pick.dataset.qtPick); return; }
+        const a = e.target.closest('[data-qt]');
+        if (!a) return;
+        if (a.dataset.qt === 'view') searchPlayer(tracked);
+        if (a.dataset.qt === 'mark') { focusP = tracked; renderTimetable(); $('#ttWrap').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' }); }
+        if (a.dataset.qt === 'change') { qtEditing = true; renderQuickTrack(); $('#qtInput').focus(); }
+      });
+
       $('#rsSearch').addEventListener('input', renderResults);
       $$('#rsSeg button').forEach(b => b.addEventListener('click', () => { rsFilter = b.dataset.f; updateRsSeg(); renderResults(); }));
       $('#rsExport').addEventListener('click', copyResults);
@@ -1915,6 +2015,8 @@
       $('#specFinish').textContent = DATA.pm.finish;
       $('#specFinishSub').textContent = `上午 ${DATA.event.finish} · 不含頒獎`;
       $('#quickChips').innerHTML = DUALS.slice(0, 12).map(n => `<button class="chip" data-player="${esc(n)}">${esc(n)}</button>`).join('');
+      $('#playerList').innerHTML = [...PLAYERS].sort((x, y) => x.localeCompare(y, 'zh-Hant')).map(n => `<option value="${esc(n)}"></option>`).join('');
+      renderQuickTrack();
       bindEvents();
       syncSimUI();
       const start = location.hash.slice(1);
