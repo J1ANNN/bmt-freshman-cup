@@ -1316,7 +1316,7 @@
       const P = DATA.pm, courts = ttCourt ? [ttCourt] : [1, 2, 3, 4, 5];
       $('#pmHead').innerHTML = `<tr><th class="slot-h">時段</th>${courts.map(c => `<th>場地 ${c}</th>`).join('')}</tr>`;
       const fin = c => /冠軍|季軍/.test(c.round);
-      const cellHTML = c => `<div class="cell pm-cell${fin(c) ? ' is-final' : ''}"><div class="cell-top"><span class="cell-cat">${esc(c.cat)}</span><span class="cell-id">${esc(c.id)}</span></div><div class="pm-round">${esc(c.round)}</div><div class="pm-vs">${esc(c.a)}<span class="vs">vs</span>${esc(c.b)}</div></div>`;
+      const cellHTML = c => c.raw ? `<div class="cell pm-cell"><div class="cell-top"><span class="cell-cat"></span><span class="cell-id">${esc(c.id)}</span></div><div class="pm-vs">${esc(c.raw)}</div></div>` : `<div class="cell pm-cell${fin(c) ? ' is-final' : ''}"><div class="cell-top"><span class="cell-cat">${esc(c.cat)}</span><span class="cell-id">${esc(c.id)}</span></div><div class="pm-round">${esc(c.round)}</div><div class="pm-vs">${esc(c.a)}<span class="vs">vs</span>${esc(c.b)}</div></div>`;
       let rows = `<tr><td class="slot"><div class="slot-time">${P.checkin[0]}</div><div class="slot-end">– ${P.checkin[1]}</div></td><td colspan="${courts.length}"><div class="setup">${icon('clipboard', 16)}<span>檢錄 · 選手報到、場地整理，${P.start} 開賽</span></div></td></tr>`;
       let mob = `<div class="slot-block"><div class="slot-head"><span class="slot-time">${P.checkin[0]}</span><span class="slot-end">– ${P.checkin[1]}</span></div><div class="m-empty" style="padding-left:0">檢錄 · 選手報到、場地整理</div></div>`;
       P.slots.forEach(s => {
@@ -1330,7 +1330,7 @@
           return;
         }
         rows += `<tr><td class="slot">${head}</td>${cells.map(c => `<td>${c ? cellHTML(c) : ttCat === 'ALL' ? '<div class="cell buffer">預備緩衝</div>' : '<div class="cell buffer" aria-hidden="true" style="opacity:.35"></div>'}</td>`).join('')}</tr>`;
-        mob += `<div class="slot-block"><div class="slot-head"><span class="slot-id">${s.id}</span><span class="slot-time">${s.start}</span><span class="slot-end">– ${s.end}</span></div>${courts.map((ct, i) => cells[i] && `<div class="m-cell"><div class="m-court">場地 ${ct}</div><div><div class="cell-top"><span class="cell-cat">${esc(cells[i].cat)} · ${esc(cells[i].round)}</span><span class="cell-id">${esc(cells[i].id)}</span></div><div class="cell-p">${esc(cells[i].a)}<span class="vs">vs</span>${esc(cells[i].b)}</div></div></div>`).filter(Boolean).join('') || '<div class="m-empty">預備緩衝</div>'}</div>`;
+        mob += `<div class="slot-block"><div class="slot-head"><span class="slot-id">${s.id}</span><span class="slot-time">${s.start}</span><span class="slot-end">– ${s.end}</span></div>${courts.map((ct, i) => cells[i] && (cells[i].raw ? `<div class="m-cell"><div class="m-court">場地 ${ct}</div><div><div class="cell-top"><span class="cell-cat"></span><span class="cell-id">${esc(cells[i].id)}</span></div><div class="cell-p">${esc(cells[i].raw)}</div></div></div>` : `<div class="m-cell"><div class="m-court">場地 ${ct}</div><div><div class="cell-top"><span class="cell-cat">${esc(cells[i].cat)} · ${esc(cells[i].round)}</span><span class="cell-id">${esc(cells[i].id)}</span></div><div class="cell-p">${esc(cells[i].a)}<span class="vs">vs</span>${esc(cells[i].b)}</div></div></div>`)).filter(Boolean).join('') || '<div class="m-empty">預備緩衝</div>'}</div>`;
       });
       const cnt = P.slots.reduce((n, s) => n + (s.cells || []).filter(c => c && (!ttCourt || c.court === ttCourt) && catOk(c)).length, 0);
       if (!cnt) {
@@ -1736,7 +1736,7 @@
     const SHEET = { id: '14IV0YMa4Vis5Oo2_vlOE7amuS4qvGkSiXPDwK3wpvoE', name: '各項目對戰總表（上午場）', gid: '20261130', pollSec: 20 };
     const SHEET_EDIT_URL = `https://docs.google.com/spreadsheets/d/${SHEET.id}/edit#gid=${SHEET.gid}`;
     let sheetSig = JSON.stringify(RESULTS), sheetBusy = false, sheetLast = 0, sheetErr = '';
-    function loadSheetRows() {
+    function loadSheetRows(gid = SHEET.gid) {
       return new Promise((resolve, reject) => {
         const cb = `__sheetCb${Date.now()}${Math.floor(Math.random() * 1e4)}`;
         const sc = document.createElement('script');
@@ -1748,9 +1748,84 @@
           resolve(data.table.rows.map(r => (r.c || []).map(x => !x ? '' : x.v == null ? (x.f ?? '') : typeof x.v === 'number' ? String(x.v) : (x.f ?? String(x.v)))));
         };
         sc.onerror = () => { done(); reject(new Error('無法連線（請確認網路與試算表共用設定）')); };
-        sc.src = `https://docs.google.com/spreadsheets/d/${SHEET.id}/gviz/tq?` + new URLSearchParams({ tqx: `out:json;responseHandler:${cb}`, headers: '0', gid: SHEET.gid, _t: Date.now() });
+        sc.src = `https://docs.google.com/spreadsheets/d/${SHEET.id}/gviz/tq?` + new URLSearchParams({ tqx: `out:json;responseHandler:${cb}`, headers: '0', gid, _t: Date.now() });
         document.head.appendChild(sc);
       });
+    }
+    /* ---------- 下午場時刻表同步 ----------
+       讀「決賽時刻表（下午場）」分頁。格式：時段編號｜時間 13:30~13:45｜場地一～五，
+       每格寫「項目 輪次 A vs B」，例如「舊生男雙 4強賽① A組第1 vs B組第2」或填入真實姓名「舊生男雙 冠軍賽 王小明/李大華 vs 陳一/林二」。
+       空白、「(預備緩衝)」視為沒有比賽；整列只有一段文字（如「頒獎典禮」）會顯示成整列說明。
+       讀不到或格式不對時沿用上一次的版本，不會把網站弄壞。 */
+    const PM_SHEET = { gid: '2007543210', name: '決賽時刻表（下午場）' };
+    const PM_KEY = 'fjuCup115.pm';
+    const isPmBlank = t => !t || /預備緩衝|彈性備用/.test(t);
+    function parsePmCell(t, slotId, court) {
+      const m = t.match(/^(\S+)\s+(\S+)\s+(.+?)\s+vs\.?\s+(.+)$/i);
+      return m ? { id: `${slotId}-${court}`, court, cat: m[1], round: m[2], a: m[3].trim(), b: m[4].trim() }
+               : { id: `${slotId}-${court}`, court, cat: '', round: '', a: '', b: '', raw: t };
+    }
+    function rowsToPM(rows) {
+      const cell = (r, i) => String(r[i] ?? '').replace(/\s+/g, ' ').trim();
+      let hi = -1, off = 0;
+      for (let i = 0; i < rows.length && hi < 0; i++) { const j = rows[i].findIndex(v => String(v ?? '').trim() === '時段編號'); if (j !== -1) { hi = i; off = j; } }
+      if (hi < 0) throw new Error('下午場分頁找不到「時段編號」表頭');
+      const time = t => { const m = t.match(/(\d{1,2}:\d{2})\s*[~～\-–]\s*(\d{1,2}:\d{2})/); return m ? [m[1].padStart(5, '0'), m[2].padStart(5, '0')] : null; };
+      const pm = { checkin: null, slots: [], notes: [] };
+      let i = hi + 1;
+      for (; i < rows.length; i++) {
+        const r = rows[i], id = cell(r, off), tm = time(cell(r, off + 1));
+        // Google 回傳時會略過空白列，所以遇到不是 P1、P2… 或檢錄的列就代表時刻表結束
+        if (!/^P\d+$/.test(id) && !/檢錄/.test(id)) { if (pm.slots.length) break; continue; }
+        if (!tm) continue;
+        if (/檢錄/.test(id)) { pm.checkin = tm; continue; }
+        const texts = [1, 2, 3, 4, 5].map(c => cell(r, off + 1 + c));
+        const cells = texts.map((t, k) => isPmBlank(t) ? null : parsePmCell(t, id, k + 1));
+        const filled = cells.filter(Boolean);
+        if (filled.length === 1 && filled[0].raw && texts.slice(1).every(t => !t) && texts[0]) pm.slots.push({ id, start: tm[0], end: tm[1], label: texts[0], cells: null });
+        else if (!filled.length) pm.slots.push({ id, start: tm[0], end: tm[1], label: '(預備緩衝)', cells: null });
+        else pm.slots.push({ id, start: tm[0], end: tm[1], cells });
+      }
+      const games = pm.slots.filter(s => s.cells);
+      if (!games.length) throw new Error('下午場分頁沒有讀到任何場次');
+      for (; i < rows.length; i++) if (rows[i].some(v => /可能連打選手/.test(String(v ?? '')))) { i++; break; }
+      for (; i < rows.length; i++) {
+        const r = rows[i], slot = cell(r, off);
+        if (!/^P\d+/.test(slot)) { if (slot || cell(r, off + 1)) break; continue; }
+        const rest = r.slice(off + 1).map(v => String(v ?? '').trim()).filter(Boolean);
+        if (rest.length >= 2) pm.notes.push({ slot, flow: rest[0], who: rest[rest.length - 1] });
+      }
+      pm.start = games[0].start;
+      pm.finish = games[games.length - 1].end;
+      // 試算表上方有寫「預計完賽時間」就以它為準（例如最後留緩衝時段）
+      for (let k = 0; k < hi; k++) {
+        const j = rows[k].findIndex(v => /預計完賽/.test(String(v ?? '')));
+        const m = j !== -1 && rows[k + 1] && String(rows[k + 1][j] ?? '').match(/(\d{1,2}):(\d{2})/);
+        if (m) { pm.finish = `${m[1].padStart(2, '0')}:${m[2]}`; break; }
+      }
+      pm.checkin = pm.checkin || [fmtMin(toMin(pm.start) - 15), pm.start];
+      pm.total = games.reduce((n, s) => n + s.cells.filter(Boolean).length, 0);
+      return pm;
+    }
+    try { const c = JSON.parse(localStorage.getItem(PM_KEY) || 'null'); if (c && Array.isArray(c.slots) && c.slots.length && c.start && c.finish) DATA.pm = c; } catch (e) {}
+    let pmSig = JSON.stringify(DATA.pm), pmErr = '';
+    function updatePmSpec() {
+      const a = $('#specPmTotal'), b = $('#specFinish');
+      if (a) a.textContent = DATA.pm.total;
+      if (b) b.textContent = DATA.pm.finish;
+    }
+    async function syncPM() {
+      try {
+        const pm = rowsToPM(await loadSheetRows(PM_SHEET.gid));
+        pmErr = '';
+        const sig = JSON.stringify(pm);
+        if (sig !== pmSig) {
+          pmSig = sig; DATA.pm = pm;
+          try { localStorage.setItem(PM_KEY, sig); } catch (e) {}
+          updatePmSpec();
+          if (activeTab === 'schedule') { renderPM(); renderCourts(); }
+        }
+      } catch (err) { pmErr = err.message || '未知錯誤'; }
     }
     function refreshViews() {
       if (activeTab === 'schedule') renderTimetable();
@@ -1765,6 +1840,7 @@
     }
     async function syncSheet(manual = false) {
       if (sheetBusy) return; sheetBusy = true;
+      const pmJob = syncPM();
       try {
         const rows = await loadSheetRows();
         if (!rows.slice(0, 15).some(r => r.some(v => String(v).trim() === '場地編號'))) throw new Error(`找不到成績分頁（gid ${SHEET.gid}）或其「場地編號」表頭`);
@@ -1780,7 +1856,7 @@
       } catch (err) {
         sheetErr = err.message || '未知錯誤';
         if (manual) toast(`同步失敗：${sheetErr}`);
-      } finally { sheetBusy = false; updateSyncUI(); }
+      } finally { await pmJob; sheetBusy = false; updateSyncUI(); }
     }
     function updateRsSeg() {
       const seg = $('#rsSeg');
@@ -2054,8 +2130,7 @@
       $('#specStart').textContent = DATA.event.setup[1];
       $('#specSetup').textContent = `${DATA.event.setup[0]} 起場佈、簽到`;
       $('#specTotal').textContent = MATCHES.length;
-      $('#specPmTotal').textContent = DATA.pm.total;
-      $('#specFinish').textContent = DATA.pm.finish;
+      updatePmSpec();
       $('#specFinishSub').textContent = `上午 ${DATA.event.finish} · 不含頒獎`;
       $('#quickChips').innerHTML = DUALS.slice(0, 12).map(n => `<button class="chip" data-player="${esc(n)}">${esc(n)}</button>`).join('');
       $('#playerList').innerHTML = [...PLAYERS].sort((x, y) => x.localeCompare(y, 'zh-Hant')).map(n => `<option value="${esc(n)}"></option>`).join('');
