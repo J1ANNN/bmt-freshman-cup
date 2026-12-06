@@ -1732,7 +1732,8 @@
 
     /* ---------- Google 成績表同步 ----------
        試算表需設為「知道連結的使用者可檢視」。用 JSONP 讀取，網址或本機檔案開啟都能同步。 */
-    const SHEET = { id: '14IV0YMa4Vis5Oo2_vlOE7amuS4qvGkSiXPDwK3wpvoE', name: '各項目對戰總表（公平版v2）', gid: '20261130', pollSec: 20 };
+    // 用分頁 ID（gid，網址 #gid= 後面的數字）讀取，分頁改名也不影響同步
+    const SHEET = { id: '14IV0YMa4Vis5Oo2_vlOE7amuS4qvGkSiXPDwK3wpvoE', name: '各項目對戰總表（上午場）', gid: '20261130', pollSec: 20 };
     const SHEET_EDIT_URL = `https://docs.google.com/spreadsheets/d/${SHEET.id}/edit#gid=${SHEET.gid}`;
     let sheetSig = JSON.stringify(RESULTS), sheetBusy = false, sheetLast = 0, sheetErr = '';
     function loadSheetRows() {
@@ -1747,7 +1748,7 @@
           resolve(data.table.rows.map(r => (r.c || []).map(x => !x ? '' : x.v == null ? (x.f ?? '') : typeof x.v === 'number' ? String(x.v) : (x.f ?? String(x.v)))));
         };
         sc.onerror = () => { done(); reject(new Error('無法連線（請確認網路與試算表共用設定）')); };
-        sc.src = `https://docs.google.com/spreadsheets/d/${SHEET.id}/gviz/tq?` + new URLSearchParams({ tqx: `out:json;responseHandler:${cb}`, headers: '0', sheet: SHEET.name, _t: Date.now() });
+        sc.src = `https://docs.google.com/spreadsheets/d/${SHEET.id}/gviz/tq?` + new URLSearchParams({ tqx: `out:json;responseHandler:${cb}`, headers: '0', gid: SHEET.gid, _t: Date.now() });
         document.head.appendChild(sc);
       });
     }
@@ -1766,7 +1767,7 @@
       if (sheetBusy) return; sheetBusy = true;
       try {
         const rows = await loadSheetRows();
-        if (!rows.slice(0, 15).some(r => r.some(v => String(v).trim() === '場地編號'))) throw new Error(`找不到分頁「${SHEET.name}」或其「場地編號」表頭`);
+        if (!rows.slice(0, 15).some(r => r.some(v => String(v).trim() === '場地編號'))) throw new Error(`找不到成績分頁（gid ${SHEET.gid}）或其「場地編號」表頭`);
         const { out, n } = rowsToResults(rows);
         sheetErr = ''; sheetLast = Date.now();
         const sig = JSON.stringify(out);
