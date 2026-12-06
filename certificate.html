@@ -479,6 +479,7 @@
             <button type="button" class="chip" role="radio" data-rank="runnerup" aria-checked="false">亞軍</button>
             <button type="button" class="chip" role="radio" data-rank="third" aria-checked="false">季軍</button>
             <button type="button" class="chip" role="radio" data-rank="semifinal" aria-checked="false">四強</button>
+            <button type="button" class="chip" role="radio" data-rank="present" aria-checked="false">我有到</button>
             <button type="button" class="chip" role="radio" data-rank="staff" aria-checked="false">工作證明</button>
           </div>
         </div>
@@ -491,12 +492,21 @@
               <span id="photoLabel">加入照片</span>
             </label>
             <input type="file" id="inPhoto" accept="image/*" hidden />
+            <label class="upload-label" for="inCamera" id="cameraLabel" hidden>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+              <span>直接拍照</span>
+            </label>
+            <input type="file" id="inCamera" accept="image/*" capture="environment" hidden />
 
             <div class="zoom-wrap" id="zoomWrap" hidden>
               <span>縮放</span>
               <input type="range" id="rngZoom" min="100" max="240" value="100" />
               <button type="button" class="text-btn" id="btnRemovePhoto">移除</button>
             </div>
+          </div>
+          <div class="chips" id="styleChips" role="radiogroup" aria-label="照片風格" hidden>
+            <button type="button" class="chip" role="radio" data-style="film" aria-checked="true">即可拍底片</button>
+            <button type="button" class="chip" role="radio" data-style="plain" aria-checked="false">原始照片</button>
           </div>
         </div>
       </div>
@@ -594,6 +604,7 @@
       runnerup:  { title: "成績證明",   en: "RUNNER-UP · 2ND PLACE", res: "第二名　亞軍" },
       third:     { title: "成績證明",   en: "3RD PLACE",             res: "第三名　季軍" },
       semifinal: { title: "成績證明",   en: "SEMI-FINALIST",         res: "四強" },
+      present:   { title: "完 賽 證 明", en: "FINISHER CERTIFICATE",  res: "我有到，名次不重要" },
       staff:     { title: "工 作 證 明", en: "CERTIFICATE OF SERVICE", res: "大會工作人員" }
     };
 
@@ -612,7 +623,8 @@
       photo: null,
       zoom: 1,
       panX: 0,
-      panY: 0
+      panY: 0,
+      photoStyle: "film"
     };
 
     function showToast(msg) {
@@ -650,6 +662,133 @@
       return `115-${h}`;
     }
 
+    /* ===================== 即可拍底片效果 ===================== */
+    let GRAIN = null;
+    function grainPattern(ctx) {
+      if (!GRAIN) {
+        GRAIN = document.createElement("canvas");
+        GRAIN.width = GRAIN.height = 256;
+        const g = GRAIN.getContext("2d");
+        const d = g.createImageData(256, 256);
+        for (let i = 0; i < d.data.length; i += 4) {
+          const v = 128 + (Math.random() - 0.5) * 170;
+          d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
+          d.data[i + 3] = 255;
+        }
+        g.putImageData(d, 0, 0);
+      }
+      const p = ctx.createPattern(GRAIN, "repeat");
+      try { p.setTransform(new DOMMatrix().scale(1.8)); } catch (e) {}
+      return p;
+    }
+
+    // 只用混合模式疊層（不依賴 ctx.filter，iOS Safari 也能用）
+    function applyFilmLook(ctx, x, y, w, h) {
+      ctx.save();
+      // 微降飽和
+      ctx.globalCompositeOperation = "saturation";
+      ctx.fillStyle = "rgba(128,128,128,0.1)";
+      ctx.fillRect(x, y, w, h);
+      // 暖色調
+      ctx.globalCompositeOperation = "soft-light";
+      ctx.globalAlpha = 0.2;
+      ctx.fillStyle = "#FFB066";
+      ctx.fillRect(x, y, w, h);
+      ctx.globalAlpha = 1;
+      // 暗部浮起（底片褪色感）
+      ctx.globalCompositeOperation = "screen";
+      ctx.fillStyle = "rgb(14, 10, 18)";
+      ctx.fillRect(x, y, w, h);
+      // 閃光燈中心亮、四周暗
+      const fx = x + w * 0.5, fy = y + h * 0.45;
+      let g = ctx.createRadialGradient(fx, fy, 0, fx, fy, Math.max(w, h) * 0.55);
+      g.addColorStop(0, "rgba(255,255,255,0.16)");
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.globalCompositeOperation = "soft-light";
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, h);
+      g = ctx.createRadialGradient(fx, fy, Math.min(w, h) * 0.35, fx, fy, Math.max(w, h) * 0.72);
+      g.addColorStop(0, "rgba(60,30,15,0)");
+      g.addColorStop(1, "rgba(60,30,15,0.3)");
+      ctx.globalCompositeOperation = "multiply";
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, h);
+      // 右側漏光
+      ctx.globalCompositeOperation = "screen";
+      g = ctx.createLinearGradient(x + w, 0, x + w * 0.62, 0);
+      g.addColorStop(0, "rgba(255,90,30,0.26)");
+      g.addColorStop(0.45, "rgba(255,150,50,0.08)");
+      g.addColorStop(1, "rgba(255,150,50,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, h);
+      g = ctx.createRadialGradient(x + w, y, 0, x + w, y, w * 0.4);
+      g.addColorStop(0, "rgba(255,200,90,0.18)");
+      g.addColorStop(1, "rgba(255,200,90,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, h);
+      // 顆粒
+      ctx.globalCompositeOperation = "overlay";
+      ctx.globalAlpha = 0.12;
+      ctx.fillStyle = grainPattern(ctx);
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    }
+
+    // 斜貼的沖洗照：米白相紙邊、陰影、橘色日期戳、紙膠帶
+    function drawFilmPrint(ctx, cx, cy, w, h, rot) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+
+      ctx.save();
+      ctx.shadowColor = "rgba(22, 30, 46, 0.24)";
+      ctx.shadowBlur = 30;
+      ctx.shadowOffsetY = 12;
+      ctx.fillStyle = "#FBF8F1";
+      ctx.fillRect(-w / 2, -h / 2, w, h);
+      ctx.restore();
+
+      const b = 18;
+      const x = -w / 2 + b, y = -h / 2 + b, pw = w - b * 2, ph = h - b * 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, pw, ph);
+      ctx.clip();
+      drawCover(ctx, state.photo, x, y, pw, ph, state.zoom, state.panX, state.panY);
+      applyFilmLook(ctx, x, y, pw, ph);
+      ctx.restore();
+
+      // 即可拍經典橘色日期戳（比賽日 2026.12.07）
+      ctx.save();
+      ctx.font = '600 32px "JetBrains Mono", monospace';
+      ctx.fillStyle = "#FF8A24";
+      ctx.shadowColor = "rgba(255, 100, 20, 0.9)";
+      ctx.shadowBlur = 12;
+      ctx.globalAlpha = 0.92;
+      ctx.textBaseline = "alphabetic";
+      drawTracked(ctx, "'26 12 7", x + pw - 28, y + ph - 26, 3, "right");
+      ctx.restore();
+
+      // 紙膠帶
+      ctx.save();
+      ctx.translate(0, -h / 2 + 4);
+      ctx.rotate(0.05 - rot);
+      const tw = 200, th = 50;
+      ctx.beginPath();
+      ctx.moveTo(-tw / 2, -th / 2);
+      for (let i = 0; i <= 6; i++) ctx.lineTo(-tw / 2 + (i % 2 ? 5 : 0), -th / 2 + (th / 6) * i);
+      ctx.lineTo(tw / 2, th / 2);
+      for (let i = 6; i >= 0; i--) ctx.lineTo(tw / 2 - (i % 2 ? 5 : 0), -th / 2 + (th / 6) * i);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(232, 222, 196, 0.82)";
+      ctx.shadowColor = "rgba(22, 30, 46, 0.08)";
+      ctx.shadowBlur = 4;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
     function drawCover(ctx, img, x, y, w, h, zoom, panX, panY) {
       const iw = img.naturalWidth || img.width;
       const ih = img.naturalHeight || img.height;
@@ -662,45 +801,55 @@
     }
 
     // 斜放的羽球半場（BWF 比例：寬 6.1m × 網到底線 6.7m），極淡浮水印
-    function drawHalfCourt(ctx, x, y, w, h, centerX, centerY) {
+    // netX / netY 為球網中心，半場從證書底部往上延伸，超出的部分被邊框裁切
+    function drawHalfCourt(ctx, x, y, w, h, netX, netY) {
       ctx.save();
       ctx.beginPath();
       ctx.rect(x, y, w, h);
       ctx.clip();
 
-      const m = 112;                     // 1m = 112px
-      const cw = 6.1 * m, ch = 6.7 * m;
+      const m = 110;                     // 1m = 110px
+      const cw = 6.1 * m, half = 6.7 * m;
       const side = 0.46 * m;             // 單打邊線內縮
       const longSvc = 0.76 * m;          // 雙打發球長線（距底線）
       const shortSvc = 1.98 * m;         // 前發球線（距網）
+      const l = -cw / 2;
 
-      ctx.translate(centerX, centerY);
-      ctx.rotate(-0.32);                 // 約 18° 斜放
-      const l = -cw / 2, t = -ch / 2;    // t = 球網，t + ch = 底線
+      ctx.translate(netX, netY);
+      ctx.rotate(-Math.PI / 6);          // 整個球場再往左（逆時針）轉 30°
+      ctx.scale(1, -1);                  // 上下反轉：球網在下、底線朝上
+      ctx.rotate(-0.32);                 // 原本約 18° 的斜度
 
-      ctx.strokeStyle = "rgba(22, 30, 46, 0.04)";
-      ctx.lineWidth = 4;
+      // 依 BWF 規格：線寬 40mm，且線寬算在場地範圍內（外緣＝邊界）
+      // 所有線條放進同一條路徑一次填色，交叉處才不會疊出深色點
+      const lw = 0.04 * m;
+      ctx.fillStyle = "rgba(22, 30, 46, 0.022)";
       ctx.beginPath();
-      // 外框（雙打邊線＋底線）
-      ctx.moveTo(l, t); ctx.lineTo(l, t + ch); ctx.lineTo(l + cw, t + ch); ctx.lineTo(l + cw, t);
-      // 單打邊線
-      ctx.moveTo(l + side, t); ctx.lineTo(l + side, t + ch);
-      ctx.moveTo(l + cw - side, t); ctx.lineTo(l + cw - side, t + ch);
-      // 前發球線、雙打發球長線
-      ctx.moveTo(l, t + shortSvc); ctx.lineTo(l + cw, t + shortSvc);
-      ctx.moveTo(l, t + ch - longSvc); ctx.lineTo(l + cw, t + ch - longSvc);
-      // 中線
-      ctx.moveTo(0, t + shortSvc); ctx.lineTo(0, t + ch);
-      ctx.stroke();
+      // 雙打邊線（外緣＝場地寬 6.1m）
+      ctx.rect(l, 0, lw, half);
+      ctx.rect(l + cw - lw, 0, lw, half);
+      // 端線（外緣距網 6.7m）
+      ctx.rect(l, half - lw, cw, lw);
+      // 單打邊線（外緣距雙打邊線外緣 0.46m，單打場寬 5.18m）
+      ctx.rect(l + side, 0, lw, half);
+      ctx.rect(l + cw - side - lw, 0, lw, half);
+      // 雙打發球長線（外緣距端線外緣 0.76m）
+      ctx.rect(l, half - longSvc, cw, lw);
+      // 前發球線（外緣距網 1.98m）
+      ctx.rect(l, shortSvc - lw, cw, lw);
+      // 中線：前發球線到端線，線寬平分在左右發球區
+      ctx.rect(-lw / 2, shortSvc, lw, half - shortSvc - lw);
+      ctx.fill();
 
-      // 球網
-      ctx.strokeStyle = "rgba(22, 30, 46, 0.05)";
-      ctx.lineWidth = 3;
-      ctx.setLineDash([12, 9]);
+      // 球網：實線，網柱立在雙打邊線上
+      ctx.fillStyle = "rgba(22, 30, 46, 0.03)";
       ctx.beginPath();
-      ctx.moveTo(l - 24, t); ctx.lineTo(l + cw + 24, t);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.rect(l, -1, cw, 2);
+      ctx.moveTo(l + lw / 2 + lw * 1.3, 0);
+      ctx.arc(l + lw / 2, 0, lw * 1.3, 0, Math.PI * 2);
+      ctx.moveTo(l + cw - lw / 2 + lw * 1.3, 0);
+      ctx.arc(l + cw - lw / 2, 0, lw * 1.3, 0, Math.PI * 2);
+      ctx.fill();
 
       ctx.restore();
     }
@@ -774,15 +923,15 @@
       drawShuttle(ctx, cx, cy, 66, color, 0.42);
     }
 
-    // 頁尾：英文校名
+    // 頁尾：英文賽事名稱（以全大寫字距排版）
     function drawFujenFooter(ctx, W, y, ACCENT, MUTED) {
       ctx.textBaseline = "alphabetic";
       ctx.fillStyle = MUTED;
       ctx.font = '500 14px "Inter", sans-serif';
-      drawTracked(ctx, "FU JEN CATHOLIC UNIVERSITY · BADMINTON CLUB", W / 2, y, 3.2, "center");
+      drawTracked(ctx, "FJCU Freshman and continuing Students Badminton Cup".toUpperCase(), W / 2, y, 3.2, "center");
     }
 
-    // 單枚乾淨朱紅方印（「輔仁大學羽球社印」）
+    // 單枚乾淨朱紅方印（「輔仁大學羽球社」）
     function drawRedSeal(ctx, cx, cy, size) {
       ctx.save();
       ctx.translate(cx, cy);
@@ -808,13 +957,16 @@
       ctx.textBaseline = "middle";
 
       const rCol = ["輔", "仁", "大", "學"];
-      const lCol = ["羽", "球", "社", "印"];
-      const step = (size - 24) / 4;
-      const y0 = -half + 12 + step / 2;
+      const lCol = ["羽", "球", "社"];
       const xOff = (half - 6) / 2;
-
-      rCol.forEach((ch, i) => ctx.fillText(ch, xOff, y0 + i * step));
-      lCol.forEach((ch, i) => ctx.fillText(ch, -xOff, y0 + i * step));
+      // 每欄字數不同時平均分配高度，左欄三字與右欄四字上下對齊
+      const drawCol = (chars, x) => {
+        const step = (size - 24) / chars.length;
+        const y0 = -half + 12 + step / 2;
+        chars.forEach((ch, i) => ctx.fillText(ch, x, y0 + i * step));
+      };
+      drawCol(rCol, xOff);
+      drawCol(lCol, -xOff);
 
       ctx.restore();
     }
@@ -857,9 +1009,8 @@
 
       // 內層極細單線框
       const ix = sx + 34, iy = sy + 38, iw = sw - 68, ih = sh - 72;
-      // 斜放半場浮水印：無照片版放中下方，有照片版避開照片
-      if (state.photo) drawHalfCourt(ctx, ix, iy, iw, ih, 640, 1300);
-      else drawHalfCourt(ctx, ix, iy, iw, ih, 610, 1080);
+      // 斜放半場浮水印：球網（中線）貼近證書底部，半場往上延伸（兩種版式同位置）
+      drawHalfCourt(ctx, ix, iy, iw, ih, 840, 1690);
       ctx.strokeStyle = "#D6D3C9";
       ctx.lineWidth = 1.2;
       ctx.strokeRect(ix, iy, iw, ih);
@@ -955,14 +1106,18 @@
       } else {
         /* ---------- 版式二：上方照片 ＋ 下方純白正式證書 ---------- */
 
-        // 1. 上方內嵌照片區
-        const px = ix + 28, py = iy + 28, pw = iw - 56, ph = 640;
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(px, py, pw, ph);
-        ctx.clip();
-        drawCover(ctx, state.photo, px, py, pw, ph, state.zoom, state.panX, state.panY);
-        ctx.restore();
+        // 1. 上方照片：即可拍沖洗照（斜貼＋紙膠帶）或原始照片
+        if (state.photoStyle === "film") {
+          drawFilmPrint(ctx, W / 2, 536, 790, 604, -0.035);
+        } else {
+          const px = ix + 28, py = iy + 28, pw = iw - 56, ph = 640;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(px, py, pw, ph);
+          ctx.clip();
+          drawCover(ctx, state.photo, px, py, pw, ph, state.zoom, state.panX, state.panY);
+          ctx.restore();
+        }
 
         // 2. 賽會抬頭與證明別
         ctx.fillStyle = SUB;
@@ -1133,7 +1288,7 @@
     }
 
     // Google Fonts 的中文字體依字元分段下載；先把要畫的字載好，避免輸出時變成系統字
-    const FIXED_TEXT = "115學年度輔大羽球新生盃完賽證明成績工作主辦單位輔仁大學羽球社印指導課外活動組中華民國年月日真善美聖參賽組別紀錄比賽日期地點新北市葉運動館搭檔王小明第一二三名冠亞季軍四強會人員";
+    const FIXED_TEXT = "我有到，名次不重要115學年度輔大羽球新生盃完賽證明成績工作主辦單位輔仁大學羽球社指導課外活動組中華民國年月日真善美聖參賽組別紀錄比賽日期地點新北市葉運動館搭檔王小明第一二三名冠亞季軍四強會人員";
     async function ensureFonts() {
       if (!document.fonts || !document.fonts.load) return;
       const txt = FIXED_TEXT + [state.name, state.partner, state.category, state.result].join("");
@@ -1266,7 +1421,19 @@
         render();
       });
 
-      $("#inPhoto").addEventListener("change", e => {
+      // 手機才顯示「直接拍照」
+      if (matchMedia("(pointer: coarse)").matches) $("#cameraLabel").hidden = false;
+
+      $("#styleChips").addEventListener("click", e => {
+        const b = e.target.closest("[data-style]");
+        if (!b) return;
+        state.photoStyle = b.dataset.style;
+        $$("#styleChips .chip").forEach(c => c.setAttribute("aria-checked", String(c === b)));
+        render();
+      });
+
+      $("#inCamera").addEventListener("change", e => $("#inPhoto").onchangeHandler(e));
+      $("#inPhoto").onchangeHandler = e => {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
         const url = URL.createObjectURL(f);
@@ -1279,12 +1446,14 @@
           $("#rngZoom").value = "100";
           $("#photoLabel").textContent = "更換照片";
           $("#zoomWrap").hidden = false;
+          $("#styleChips").hidden = false;
           $("#canvasShell").classList.add("has-photo");
           render();
         };
         img.src = url;
         e.target.value = "";
-      });
+      };
+      $("#inPhoto").addEventListener("change", e => $("#inPhoto").onchangeHandler(e));
 
       $("#rngZoom").addEventListener("input", e => {
         state.zoom = Number(e.target.value) / 100;
@@ -1296,6 +1465,7 @@
         state.photo = null;
         $("#photoLabel").textContent = "加入照片";
         $("#zoomWrap").hidden = true;
+        $("#styleChips").hidden = true;
         $("#canvasShell").classList.remove("has-photo");
         render();
       });
