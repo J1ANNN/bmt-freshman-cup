@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090B" />
+  <title>115 輔大羽球新生盃 · 摸彩抽獎</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200..700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@300..700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      var t = 'dark';
+      try { t = localStorage.getItem('fjuCup115.theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090B;
+      --ink: 255, 255, 255;
+      --line: rgba(var(--ink), .08);
+      --line-2: rgba(var(--ink), .14);
+      --text: #EDEDEF;
+      --text-2: #A1A1AA;
+      --text-3: #8A8A93;
+      --gold: #D9B77E;
+      --gold-2: #F1DDB5;
+      --gold-soft: rgba(217, 183, 126, .14);
+      --alert: #FF7A6B;
+      --solid: #121215;
+      --glass: rgba(9, 9, 11, .64);
+      --btn-bg: linear-gradient(180deg, #F8F4EB, #E4DCCB);
+      --btn-fg: #0B0B0C;
+      --aurora-1: rgba(217, 183, 126, .11);
+      --aurora-2: rgba(120, 140, 200, .08);
+      --r-lg: 24px;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --sans: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #F5F3EE;
+      --ink: 24, 22, 18;
+      --text: #17161A;
+      --text-2: #4E4D55;
+      --text-3: #6A6971;
+      --gold: #96702F;
+      --gold-2: #7A5A22;
+      --gold-soft: rgba(217, 183, 126, .3);
+      --alert: #CC3A2A;
+      --solid: #FFFFFF;
+      --glass: rgba(245, 243, 238, .76);
+      --btn-bg: linear-gradient(180deg, #2A292E, #111013);
+      --btn-fg: #F7F4EC;
+      --aurora-1: rgba(217, 183, 126, .28);
+      --aurora-2: rgba(150, 170, 220, .18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0; min-height: 100vh; overflow-x: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: var(--sans); font-size: 15px; line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+    :focus-visible { outline: 1.5px solid var(--gold); outline-offset: 3px; border-radius: 10px; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .muted { color: var(--text-3); }
+
+    .bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+    .bg::before {
+      content: ""; position: absolute; inset: -20%; filter: blur(24px);
+      background:
+        radial-gradient(38% 32% at 18% 8%, var(--aurora-1), transparent 70%),
+        radial-gradient(34% 30% at 86% 16%, var(--aurora-2), transparent 70%),
+        radial-gradient(50% 40% at 50% 60%, var(--gold-soft), transparent 70%);
+    }
+
+    .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+    .topbar { border-bottom: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 66px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 34px; height: 34px; }
+    .brand b { display: block; font-size: 14px; font-weight: 600; }
+    .brand small { display: block; font-size: 11px; color: var(--text-3); letter-spacing: .12em; }
+    .top-actions { display: flex; gap: 8px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px; font-size: 13.5px; border: 1px solid var(--line-2); transition: background .2s, border-color .2s, transform .2s var(--ease), opacity .2s; white-space: nowrap; }
+    .btn:hover { border-color: var(--gold); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn-sm { height: 30px; padding: 0 12px; font-size: 12.5px; }
+    .btn-primary { background: var(--btn-bg); color: var(--btn-fg); border-color: transparent; font-weight: 600; }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-go { height: 60px; padding: 0 44px; font-size: 18px; letter-spacing: .12em; }
+    .btn-danger:hover { border-color: var(--alert); color: var(--alert); }
+
+    main { padding: 40px 0 80px; }
+    .eyebrow { font-size: 10.5px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--text-3); }
+
+    /* 舞台 */
+    .stage { position: relative; text-align: center; padding: 44px 24px 40px; border-radius: 32px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(var(--ink), .04), rgba(var(--ink), .012)); overflow: hidden; }
+    .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(217, 183, 126, .18); opacity: 0; transition: opacity .4s; }
+    .stage.is-rolling::after, .stage.is-won::after { opacity: 1; }
+    .prize-now { display: inline-flex; align-items: center; gap: 10px; height: 34px; padding: 0 16px; border-radius: 999px; font-size: 14px; letter-spacing: .1em; color: var(--gold-2); border: 1px solid rgba(217, 183, 126, .45); background: var(--gold-soft); }
+    .prize-now .mono { font-size: 12px; opacity: .8; }
+    .reel { position: relative; height: clamp(120px, 20vw, 210px); margin: 26px auto 18px; display: grid; place-items: center; }
+    .reel-name { font-size: clamp(64px, 13vw, 156px); font-weight: 600; letter-spacing: .06em; line-height: 1; white-space: nowrap; }
+    .reel-name.is-idle { font-size: clamp(28px, 4vw, 44px); font-weight: 300; color: var(--text-3); letter-spacing: .04em; }
+    .stage.is-rolling .reel-name { color: var(--text-2); }
+    .stage.is-won .reel-name { color: var(--gold-2); animation: pop .7s var(--ease) both; text-shadow: 0 0 60px rgba(217, 183, 126, .35); }
+    @keyframes pop { 0% { transform: scale(.7); opacity: .2; filter: blur(6px); } 60% { transform: scale(1.06); filter: none; } 100% { transform: scale(1); opacity: 1; } }
+    .reel-sub { min-height: 24px; font-size: 15px; color: var(--text-2); }
+    .stage-actions { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .hint { margin-top: 14px; font-size: 12px; color: var(--text-3); }
+    kbd { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line-2); }
+
+    /* 獎項 */
+    .section { margin-top: 40px; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .section-head h2 { font-size: 20px; font-weight: 400; margin-top: 4px; }
+    .prizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .prize { position: relative; text-align: left; padding: 20px 20px 18px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--solid); transition: border-color .25s, transform .25s var(--ease); }
+    .prize:not(.is-done):hover { border-color: var(--line-2); }
+    .prize.is-active { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+    .prize.is-grand { background: linear-gradient(160deg, var(--gold-soft), transparent 70%), var(--solid); }
+    .prize-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .prize-tag { font-size: 11px; letter-spacing: .14em; color: var(--text-3); }
+    .prize.is-grand .prize-tag { color: var(--gold); }
+    .prize-name { font-size: 18px; font-weight: 600; margin-top: 6px; }
+    .prize-winner { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 58px; }
+    .prize-winner b { font-size: 26px; font-weight: 600; color: var(--gold-2); letter-spacing: .04em; }
+    .prize-winner .muted { font-size: 13px; }
+    .badge { font-size: 11px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-3); }
+    .prize.is-active .badge { color: var(--gold-2); border-color: rgba(217, 183, 126, .45); background: var(--gold-soft); }
+    .prize.is-done .badge { color: var(--gold-2); border-color: transparent; background: var(--gold-soft); }
+
+    /* 名單 */
+    .pool-meta { font-size: 13px; color: var(--text-2); }
+    .pool-meta b { color: var(--text); font-weight: 600; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { height: 34px; padding: 0 14px; border-radius: 999px; font-size: 14px; border: 1px solid var(--line); background: rgba(var(--ink), .03); transition: border-color .2s, opacity .2s, background .2s; }
+    .chip:hover { border-color: var(--line-2); }
+    .chip.is-out { opacity: .38; text-decoration: line-through; }
+    .chip.is-win { border-color: rgba(217, 183, 126, .45); background: var(--gold-soft); color: var(--gold-2); cursor: default; }
+    .legend { margin-top: 12px; font-size: 12px; color: var(--text-3); }
+
+    .source { margin-top: 18px; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-2); }
+    .source #source.is-err { color: var(--alert); }
+    .source-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .log { margin-top: 10px; font-size: 12.5px; color: var(--text-3); }
+    .log li { padding: 6px 0; border-top: 1px solid var(--line); list-style: none; }
+    .log ul { margin: 0; padding: 0; }
+
+    canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+
+    @media (max-width: 760px) {
+      .wrap { padding: 0 18px; }
+      .prizes { grid-template-columns: 1fr; }
+      .brand small { display: none; }
+      .btn-go { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { .stage.is-won .reel-name { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <canvas id="fx"></canvas>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="./index.html">
+        <img src="logo.svg" alt="" />
+        <span><b>115 輔大羽球新生盃</b><small>LUCKY DRAW · 摸彩抽獎</small></span>
+      </a>
+      <div class="top-actions">
+        <button class="btn btn-sm" id="btnFull">全螢幕</button>
+        <a class="btn btn-sm" href="./index.html">返回時刻表</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="stage" id="stage">
+      <div class="prize-now" id="prizeNow"></div>
+      <div class="reel"><div class="reel-name is-idle" id="reelName">準備抽獎</div></div>
+      <div class="reel-sub" id="reelSub"></div>
+      <div class="stage-actions">
+        <button class="btn btn-primary btn-go" id="btnGo">開始抽獎</button>
+      </div>
+      <div class="hint">按 <kbd>空白鍵</kbd> 也可以抽 · 已中獎的人不會再被抽到</div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div><div class="eyebrow">Prizes · 獎項</div><h2>獎項與得主</h2></div>
+        <div class="pool-meta">點選卡片可以改抽其他獎項</div>
+      </div>
+      <div class="prizes" id="prizes"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div><div class="eyebrow">Pool · 抽獎名單</div><h2>參賽者名單</h2></div>
+        <div class="pool-meta">共 <b id="poolTotal">0</b> 人（已去除重複）· 可抽 <b id="poolLeft">0</b> 人</div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <p class="legend">點名字可以標成「不在場」，不會被抽到；再點一次就恢復。金色＝已中獎。</p>
+      <div class="source"><span id="source"></span>
+        <span class="source-actions">
+          <button class="btn btn-sm" id="btnSync">重新讀取試算表</button>
+          <a class="btn btn-sm" id="sheetLink" target="_blank" rel="noopener">開啟試算表</a>
+          <button class="btn btn-sm" id="btnCopy">複製得主（貼到「中獎人」欄）</button>
+        </span>
+      </div>
+      <div class="log" id="log" hidden><ul id="logList"></ul></div>
+      <div style="margin-top:24px"><button class="btn btn-sm btn-danger" id="btnReset">全部重設</button></div>
+    </section>
+  </main>
+
+  <script>
+    /* 名單與獎項從 Google 試算表「抽獎」分頁讀取（用 gid 讀，分頁改名不影響）：
+       「姓名」欄＝抽獎名單（自動去除重複與空白）；「中獎名單」欄＝獎項，由上往下依序抽、最後一項當大獎；
+       「中獎人」欄如果已經填了名字，就當作該獎已抽出、此人不再參加抽獎。
+       讀不到試算表時（例如沒網路）改用下面這份備用名單。 */
+    const SHEET = { id: '14IV0YMa4Vis5Oo2_vlOE7amuS4qvGkSiXPDwK3wpvoE', gid: '957863416', name: '抽獎' };
+    const SHEET_EDIT_URL = `https://docs.google.com/spreadsheets/d/${SHEET.id}/edit#gid=${SHEET.gid}`;
+    const FALLBACK_NAMES = ["郭智揚","鍾孟津","江崇旗","吳昇彥","林姵儀","張恆","黃嘉琦","陳楷元","謝思惠","林珆安","王靖喆","許禾朋","辛冠佑","王筠馨","張自然","林哲甫","于承恩","鄭品浩","郭宥彣","陳奕霖","蔡磊","黃家泰","黃靖傑","黃千軒","温期安","鄭丞祐","王奕翔","張加民","張懷天","王柏森","張宇綸","陳奕丞","王亦歆","張智博","陳畇蓁","劉嘉致","陳祚研","吳秀萍","陳茲瑜","張子家","江雨璇","吳沛綺","陳炫叡","文浩宇","楊言濬","莊譽翰","許博皓","利柏熹","黃敦健","熊凱汶","江翊瓏","柯尚妍","陳湘鈴","李芊穎","林庭妟","褚樂惟","陳竑銘","王錦清","劉容慈","謝鈞凱","賴奕安","李佩宸","林妤蓁","張少謙","涂睿豪","陳軒慧"];
+    const FALLBACK_PRIZES = ['背包1', '背包2', '球拍'];
+    const uniq = arr => [...new Set(arr.map(v => String(v ?? '').trim()).filter(Boolean))];
+
+    let POOL = uniq(FALLBACK_NAMES);
+    let PRIZES = makePrizes(FALLBACK_PRIZES);
+    let SHEET_WINNERS = {};   // 試算表「中獎人」欄已填的得主
+    let source = { ok: false, msg: '讀取試算表中…' };
+
+    /* 「背包1」→ 名稱「背包」、第 1 / 2 份；最後一項為大獎 */
+    function makePrizes(labels) {
+      const base = l => l.replace(/\s*[0-9０-９]+$/, '').trim() || l;
+      const count = {};
+      labels.forEach(l => { count[base(l)] = (count[base(l)] || 0) + 1; });
+      const seen = {};
+      return labels.map((l, i) => {
+        const b = base(l), k = (seen[b] = (seen[b] || 0) + 1), grand = i === labels.length - 1 && labels.length > 1;
+        return { id: l, name: b, tag: (grand ? '大獎' : b) + (count[b] > 1 ? ` · ${k} / ${count[b]}` : ' · 1 名'), grand };
+      });
+    }
+
+    function loadSheetRows() {
+      return new Promise((resolve, reject) => {
+        const cb = `__drawCb${Date.now()}${Math.floor(Math.random() * 1e4)}`;
+        const sc = document.createElement('script');
+        const done = () => { clearTimeout(t); delete window[cb]; sc.remove(); };
+        const t = setTimeout(() => { done(); reject(new Error('連線逾時')); }, 15000);
+        window[cb] = data => {
+          done();
+          if (!data || data.status !== 'ok') { reject(new Error((data && data.errors && data.errors[0] && data.errors[0].detailed_message) || '試算表回應錯誤')); return; }
+          resolve(data.table.rows.map(r => (r.c || []).map(x => !x ? '' : x.v == null ? (x.f ?? '') : typeof x.v === 'number' ? String(x.v) : (x.f ?? String(x.v)))));
+        };
+        sc.onerror = () => { done(); reject(new Error('無法連線（請確認網路與試算表共用設定）')); };
+        sc.src = `https://docs.google.com/spreadsheets/d/${SHEET.id}/gviz/tq?` + new URLSearchParams({ tqx: `out:json;responseHandler:${cb}`, headers: '0', gid: SHEET.gid, _t: Date.now() });
+        document.head.appendChild(sc);
+      });
+    }
+
+    function parseSheet(rows) {
+      const h = rows.findIndex(r => r.some(v => String(v).trim() === '姓名'));
+      if (h < 0) throw new Error('找不到「姓名」欄');
+      const col = name => rows[h].findIndex(v => String(v).trim() === name);
+      const cN = col('姓名'), cP = col('中獎名單'), cW = col('中獎人');
+      const body = rows.slice(h + 1);
+      const names = uniq(body.map(r => r[cN]));
+      if (!names.length) throw new Error('「姓名」欄是空的');
+      const prizes = [], winners = {};
+      if (cP >= 0) body.forEach(r => {
+        const p = String(r[cP] ?? '').trim();
+        if (!p || prizes.includes(p)) return;
+        prizes.push(p);
+        const w = cW >= 0 ? String(r[cW] ?? '').trim() : '';
+        if (w) winners[p] = w;
+      });
+      return { names, prizes: prizes.length ? prizes : FALLBACK_PRIZES, winners };
+    }
+
+    async function syncSheet() {
+      if (rolling) return;
+      source = { ok: source.ok, msg: '讀取試算表中…' }; renderSource();
+      try {
+        const d = parseSheet(await loadSheetRows());
+        POOL = d.names; PRIZES = makePrizes(d.prizes); SHEET_WINNERS = d.winners;
+        source = { ok: true, msg: `已讀取試算表「${SHEET.name}」· ${POOL.length} 人 · ${PRIZES.length} 個獎項 · ${now()}` };
+      } catch (e) {
+        source = { ok: false, msg: `讀不到試算表（${e.message}），${source.ok ? '沿用上次讀到的名單' : '使用備用名單'}` };
+      }
+      // 試算表已填的得主為準；本機紀錄只保留仍存在的獎項
+      for (const id of Object.keys(state.winners)) if (!PRIZES.some(p => p.id === id)) delete state.winners[id];
+      Object.assign(state.winners, SHEET_WINNERS);
+      state.out = state.out.filter(n => POOL.includes(n));
+      save();
+      if (!rolling) { active = active && PRIZES.some(p => p.id === active) && !state.winners[active] ? active : firstOpen(); }
+      if (!active && !rolling) setReel('抽獎完成', true);
+      render();
+    }
+
+    const KEY = 'fjuCup115.draw';
+    const $ = s => document.querySelector(s);
+    const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ESC[c]);
+    const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let state = load();
+    let active = firstOpen();
+    let rolling = false;
+
+    function load() {
+      try {
+        const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (s && s.winners && Array.isArray(s.out)) return { winners: s.winners, out: s.out, log: s.log || [] };
+      } catch (e) {}
+      return { winners: {}, out: [], log: [] };
+    }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+    function firstOpen() { const p = PRIZES.find(p => !state.winners[p.id]); return p ? p.id : null; }
+    const winnerSet = () => new Set(Object.values(state.winners));
+    const eligible = () => { const w = winnerSet(), o = new Set(state.out); return POOL.filter(n => !w.has(n) && !o.has(n)); };
+    const prizeOf = id => PRIZES.find(p => p.id === id);
+    const now = () => new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+    /* 公平亂數：crypto 取樣，避免取模偏差 */
+    function randInt(n) {
+      const buf = new Uint32Array(1), lim = Math.floor(0x100000000 / n) * n;
+      do crypto.getRandomValues(buf); while (buf[0] >= lim);
+      return buf[0] % n;
+    }
+
+    function render() {
+      const done = !active;
+      const p = active && prizeOf(active);
+      $('#prizeNow').innerHTML = done ? '全部獎項已抽出' : `正在抽 · ${esc(p.name)} <span class="mono">${esc(p.tag.split('·')[1] || '').trim()}</span>`;
+      const left = eligible().length;
+      $('#btnGo').disabled = rolling || done || left === 0;
+      $('#btnGo').textContent = rolling ? '抽獎中…' : done ? '抽獎完成' : left === 0 ? '沒有可抽的人' : `抽出${p.name}`;
+
+      $('#prizes').innerHTML = PRIZES.map(pr => {
+        const w = state.winners[pr.id], isAct = pr.id === active;
+        const cls = ['prize', pr.grand && 'is-grand', isAct && 'is-active', w && 'is-done'].filter(Boolean).join(' ');
+        const badge = w ? '已抽出' : isAct ? '抽獎中' : '待抽';
+        const body = w
+          ? `<b>${esc(w)}</b><button class="btn btn-sm btn-danger" data-redraw="${pr.id}" title="得主不在場時使用：標成不在場並重抽">不在場 · 重抽</button>`
+          : `<span class="muted">${isAct ? '下一個抽這項' : '尚未抽出'}</span>`;
+        return `<div class="${cls}" data-prize="${pr.id}" role="button" tabindex="0">
+          <div class="prize-top"><span class="prize-tag">${esc(pr.tag)}</span><span class="badge">${badge}</span></div>
+          <div class="prize-name">${esc(pr.name)}</div>
+          <div class="prize-winner">${body}</div>
+        </div>`;
+      }).join('');
+
+      const w = winnerSet(), o = new Set(state.out);
+      $('#chips').innerHTML = [...POOL].sort((a, b) => a.localeCompare(b, 'zh-Hant')).map(n =>
+        `<button class="chip ${w.has(n) ? 'is-win' : o.has(n) ? 'is-out' : ''}" data-name="${esc(n)}" ${w.has(n) ? 'disabled' : ''}>${esc(n)}</button>`).join('');
+      $('#poolTotal').textContent = POOL.length;
+      $('#poolLeft').textContent = left;
+
+      renderSource();
+      $('#log').hidden = !state.log.length;
+      $('#logList').innerHTML = state.log.slice().reverse().map(l => `<li><span class="mono">${esc(l.t)}</span>　${esc(l.msg)}</li>`).join('');
+    }
+
+    function renderSource() {
+      const el = $('#source');
+      el.textContent = source.msg;
+      el.classList.toggle('is-err', !source.ok && !/讀取中/.test(source.msg));
+      $('#btnSync').disabled = rolling;
+    }
+
+    function copyWinners() {
+      const txt = PRIZES.map(p => state.winners[p.id] || '').join('\n');
+      const ok = () => { const b = $('#btnCopy'); b.textContent = '已複製'; setTimeout(() => { b.textContent = '複製得主（貼到「中獎人」欄）'; }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(ok, () => prompt('複製以下內容：', txt));
+      else prompt('複製以下內容：', txt);
+    }
+
+    function setReel(text, idle) {
+      const el = $('#reelName');
+      el.textContent = text;
+      el.classList.toggle('is-idle', !!idle);
+    }
+
+    function draw() {
+      if (rolling || !active) return;
+      const list = eligible();
+      if (!list.length) return;
+      const prize = prizeOf(active);
+      const winner = list[randInt(list.length)];
+      rolling = true;
+      const stage = $('#stage');
+      stage.classList.remove('is-won'); stage.classList.add('is-rolling');
+      $('#reelSub').textContent = `從 ${list.length} 人中抽出`;
+      render();
+
+      // 先快後慢的跑名字，最後停在得主
+      const total = REDUCED ? 6 : 46;
+      let i = 0, last = '';
+      const step = () => {
+        i++;
+        if (i >= total) return finish();
+        let n;
+        do n = list[randInt(list.length)]; while (list.length > 1 && n === last);
+        last = n; setReel(n);
+        const t = i / total;
+        setTimeout(step, REDUCED ? 120 : 40 + Math.pow(t, 3) * 420);
+      };
+      const finish = () => {
+        setReel(winner);
+        state.winners[prize.id] = winner;
+        state.log.push({ t: now(), msg: `${prize.tag}：${winner}` });
+        save();
+        rolling = false;
+        stage.classList.remove('is-rolling');
+        void stage.offsetWidth; stage.classList.add('is-won');
+        $('#reelSub').innerHTML = `恭喜 <b style="color:var(--gold-2)">${esc(winner)}</b> 抽中 ${esc(prize.name)}！`;
+        active = firstOpen();
+        render();
+        confetti(prize.grand ? 260 : 150);
+      };
+      step();
+    }
+
+    function redraw(id) {
+      const w = state.winners[id];
+      if (!w || rolling) return;
+      if (!confirm(`把「${w}」標成不在場，並重抽「${prizeOf(id).tag}」？`)) return;
+      delete state.winners[id]; delete SHEET_WINNERS[id];
+      if (!state.out.includes(w)) state.out.push(w);
+      state.log.push({ t: now(), msg: `${prizeOf(id).tag}：${w} 不在場，重抽` });
+      save();
+      active = id;
+      $('#stage').classList.remove('is-won');
+      setReel('準備重抽', true);
+      $('#reelSub').textContent = '';
+      render();
+    }
+
+    /* 彩帶 */
+    const fx = $('#fx'), ctx = fx.getContext('2d');
+    let parts = [], raf = 0;
+    function confetti(n) {
+      if (REDUCED) return;
+      const dpr = devicePixelRatio || 1;
+      fx.width = innerWidth * dpr; fx.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const colors = ['#D9B77E', '#F1DDB5', '#FFFFFF', '#B8925A', '#EDEDEF'];
+      for (let i = 0; i < n; i++) {
+        const fromLeft = i % 2 === 0;
+        parts.push({
+          x: fromLeft ? -10 : innerWidth + 10, y: innerHeight * (.55 + Math.random() * .3),
+          vx: (fromLeft ? 1 : -1) * (6 + Math.random() * 9), vy: -(9 + Math.random() * 11),
+          r: 4 + Math.random() * 6, rot: Math.random() * 6.28, vr: (Math.random() - .5) * .3,
+          c: colors[i % colors.length], life: 0,
+        });
+      }
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+    function tick() {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      parts = parts.filter(p => p.y < innerHeight + 40 && p.life < 400);
+      for (const p of parts) {
+        p.life++; p.vy += .32; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2);
+        ctx.restore();
+      }
+      raf = parts.length ? requestAnimationFrame(tick) : 0;
+      if (!raf) ctx.clearRect(0, 0, innerWidth, innerHeight);
+    }
+
+    /* 事件 */
+    $('#btnGo').addEventListener('click', draw);
+    document.addEventListener('keydown', e => {
+      if (e.code === 'Space' && !e.repeat && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); draw(); }
+    });
+    $('#prizes').addEventListener('click', e => {
+      const rd = e.target.closest('[data-redraw]');
+      if (rd) { e.stopPropagation(); redraw(rd.dataset.redraw); return; }
+      const card = e.target.closest('[data-prize]');
+      if (!card || rolling || state.winners[card.dataset.prize]) return;
+      active = card.dataset.prize; render();
+    });
+    $('#prizes').addEventListener('keydown', e => {
+      if ((e.key === 'Enter') && e.target.matches('[data-prize]')) e.target.click();
+    });
+    $('#chips').addEventListener('click', e => {
+      const c = e.target.closest('[data-name]');
+      if (!c || rolling) return;
+      const n = c.dataset.name, i = state.out.indexOf(n);
+      if (i >= 0) state.out.splice(i, 1); else state.out.push(n);
+      save(); render();
+    });
+    $('#btnReset').addEventListener('click', () => {
+      if (rolling || !confirm('清除所有得主與不在場標記，重新開始？')) return;
+      state = { winners: { ...SHEET_WINNERS }, out: [], log: [] }; save();
+      active = firstOpen();
+      $('#stage').classList.remove('is-won');
+      setReel('準備抽獎', true); $('#reelSub').textContent = '';
+      render();
+    });
+    $('#btnFull').addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.();
+    });
+
+    $('#btnSync').addEventListener('click', syncSheet);
+    $('#btnCopy').addEventListener('click', copyWinners);
+    $('#sheetLink').href = SHEET_EDIT_URL;
+
+    if (!active) setReel('抽獎完成', true);
+    render();
+    syncSheet();
+  </script>
+</body>
+</html>
