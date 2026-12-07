@@ -149,6 +149,8 @@
     .chip { height: 34px; padding: 0 14px; border-radius: 999px; font-size: 14px; border: 1px solid var(--line); background: rgba(var(--ink), .03); transition: border-color .2s, opacity .2s, background .2s; }
     .chip:hover { border-color: var(--line-2); }
     .chip.is-out { opacity: .38; text-decoration: line-through; }
+    .chip.is-gone { opacity: .45; cursor: not-allowed; border-style: dashed; }
+    .chip.is-gone::after { content: " · 已抽過"; font-size: 11px; color: var(--text-3); }
     .chip.is-win { border-color: rgba(217, 183, 126, .45); background: var(--gold-soft); color: var(--gold-2); cursor: default; }
     .legend { margin-top: 12px; font-size: 12px; color: var(--text-3); }
 
@@ -181,6 +183,7 @@
         <span><b>115 輔大羽球新生盃</b><small>LUCKY DRAW · 摸彩抽獎</small></span>
       </a>
       <div class="top-actions">
+        <button class="btn btn-sm" id="btnSound" aria-pressed="true">音效：開</button>
         <button class="btn btn-sm" id="btnFull">全螢幕</button>
         <a class="btn btn-sm" href="./index.html">返回時刻表</a>
       </div>
@@ -212,7 +215,7 @@
         <div class="pool-meta">共 <b id="poolTotal">0</b> 人（已去除重複）· 可抽 <b id="poolLeft">0</b> 人</div>
       </div>
       <div class="chips" id="chips"></div>
-      <p class="legend">點名字可以標成「不在場」，不會被抽到；再點一次就恢復。金色＝已中獎。</p>
+      <p class="legend">點名字可以標成「不在場」，不會被抽到；再點一次就恢復。金色＝已中獎；虛線＝抽中但未到，已失去資格。抽中過的人不會再回到名單。</p>
       <div class="source"><span id="source"></span>
         <span class="source-actions">
           <button class="btn btn-sm" id="btnSync">重新讀取試算表</button>
@@ -302,6 +305,7 @@
       // 試算表已填的得主為準；本機紀錄只保留仍存在的獎項
       for (const id of Object.keys(state.winners)) if (!PRIZES.some(p => p.id === id)) delete state.winners[id];
       Object.assign(state.winners, SHEET_WINNERS);
+      markDrawn(Object.values(SHEET_WINNERS));
       state.out = state.out.filter(n => POOL.includes(n));
       save();
       if (!rolling) { active = active && PRIZES.some(p => p.id === active) && !state.winners[active] ? active : firstOpen(); }
@@ -315,6 +319,64 @@
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ESC[c]);
     const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    /* ---------- 音效（Web Audio 即時合成，不用另外載入音檔） ---------- */
+    const SOUND_KEY = 'fjuCup115.drawSound';
+    let soundOn = (() => { try { return localStorage.getItem(SOUND_KEY) !== 'off'; } catch (e) { return true; } })();
+    let AC = null, master = null, noiseBuf = null;
+    function audio() {
+      if (!soundOn) return null;
+      if (!AC) {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        AC = new C();
+        const comp = AC.createDynamicsCompressor();
+        master = AC.createGain(); master.gain.value = .7;
+        master.connect(comp).connect(AC.destination);
+        noiseBuf = AC.createBuffer(1, AC.sampleRate * .6, AC.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (AC.state === 'suspended') AC.resume();
+      return AC;
+    }
+    function tone(freq, dur, { type = 'triangle', vol = .2, at = 0, to } = {}) {
+      const a = audio(); if (!a) return;
+      const t = a.currentTime + at, o = a.createOscillator(), g = a.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + .01);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g).connect(master); o.start(t); o.stop(t + dur + .05);
+    }
+    function noise(dur, { vol = .2, at = 0, freq = 3000, q = .8 } = {}) {
+      const a = audio(); if (!a) return;
+      const t = a.currentTime + at, src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      src.connect(f).connect(g).connect(master); src.start(t); src.stop(t + dur + .05);
+    }
+    const SFX = {
+      start() { tone(220, .45, { type: 'sawtooth', vol: .07, to: 880 }); noise(.4, { vol: .12, freq: 1200 }); },
+      // 跑名字的「喀」聲：越接近停下越低沉
+      tick(p) { tone(1500 - p * 700, .06, { type: 'square', vol: .06 + p * .06 }); noise(.03, { vol: .08, freq: 4000 }); },
+      win(grand) {
+        tone(110, .5, { type: 'sine', vol: .5, to: 45 });            // 低音「咚」
+        noise(.5, { vol: .25, freq: 2500, q: .4 });                  // 彩炮
+        const notes = grand ? [523, 659, 784, 1047, 1319] : [523, 659, 784, 1047];
+        notes.forEach((f, i) => tone(f, .22, { vol: .16, at: .08 + i * .09 }));
+        const c = .08 + notes.length * .09;
+        [523, 659, 784, 1047].forEach(f => { tone(f, grand ? 2.2 : 1.4, { vol: .09, at: c }); tone(f * 2, grand ? 1.6 : 1, { type: 'sine', vol: .03, at: c }); });
+        if (grand) [0, .25, .5].forEach(d => noise(.35, { vol: .15, at: c + .3 + d, freq: 5000 }));
+      },
+      redraw() { tone(392, .18, { vol: .12 }); tone(294, .3, { vol: .12, at: .16 }); },
+    };
+    function syncSoundBtn() {
+      const b = document.getElementById('btnSound');
+      b.textContent = soundOn ? '音效：開' : '音效：關';
+      b.setAttribute('aria-pressed', String(soundOn));
+    }
+
     let state = load();
     let active = firstOpen();
     let rolling = false;
@@ -322,14 +384,17 @@
     function load() {
       try {
         const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-        if (s && s.winners && Array.isArray(s.out)) return { winners: s.winners, out: s.out, log: s.log || [] };
+        if (s && s.winners && Array.isArray(s.out)) return { winners: s.winners, out: s.out, drawn: [...new Set([...(s.drawn || []), ...Object.values(s.winners)])], log: s.log || [] };
       } catch (e) {}
-      return { winners: {}, out: [], log: [] };
+      return { winners: {}, out: [], drawn: [], log: [] };
     }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
     function firstOpen() { const p = PRIZES.find(p => !state.winners[p.id]); return p ? p.id : null; }
     const winnerSet = () => new Set(Object.values(state.winners));
-    const eligible = () => { const w = winnerSet(), o = new Set(state.out); return POOL.filter(n => !w.has(n) && !o.has(n)); };
+    /* 抽中過的人（含未到被重抽的）永久移出名單，不會放回去再抽 */
+    const drawnSet = () => new Set([...state.drawn, ...Object.values(state.winners)]);
+    function markDrawn(names) { names.forEach(n => { if (n && !state.drawn.includes(n)) state.drawn.push(n); }); }
+    const eligible = () => { const d = drawnSet(), o = new Set(state.out); return POOL.filter(n => !d.has(n) && !o.has(n)); };
     const prizeOf = id => PRIZES.find(p => p.id === id);
     const now = () => new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
@@ -353,7 +418,7 @@
         const cls = ['prize', pr.grand && 'is-grand', isAct && 'is-active', w && 'is-done'].filter(Boolean).join(' ');
         const badge = w ? '已抽出' : isAct ? '抽獎中' : '待抽';
         const body = w
-          ? `<b>${esc(w)}</b><button class="btn btn-sm btn-danger" data-redraw="${pr.id}" title="得主不在場時使用：標成不在場並重抽">不在場 · 重抽</button>`
+          ? `<b>${esc(w)}</b><button class="btn btn-sm btn-danger" data-redraw="${pr.id}" title="得主未到：失去資格，重抽這個獎">未到 · 重抽</button>`
           : `<span class="muted">${isAct ? '下一個抽這項' : '尚未抽出'}</span>`;
         return `<div class="${cls}" data-prize="${pr.id}" role="button" tabindex="0">
           <div class="prize-top"><span class="prize-tag">${esc(pr.tag)}</span><span class="badge">${badge}</span></div>
@@ -362,9 +427,9 @@
         </div>`;
       }).join('');
 
-      const w = winnerSet(), o = new Set(state.out);
+      const w = winnerSet(), d = drawnSet(), o = new Set(state.out);
       $('#chips').innerHTML = [...POOL].sort((a, b) => a.localeCompare(b, 'zh-Hant')).map(n =>
-        `<button class="chip ${w.has(n) ? 'is-win' : o.has(n) ? 'is-out' : ''}" data-name="${esc(n)}" ${w.has(n) ? 'disabled' : ''}>${esc(n)}</button>`).join('');
+        `<button class="chip ${w.has(n) ? 'is-win' : d.has(n) ? 'is-gone' : o.has(n) ? 'is-out' : ''}" data-name="${esc(n)}" ${d.has(n) ? 'disabled' : ''}>${esc(n)}</button>`).join('');
       $('#poolTotal').textContent = POOL.length;
       $('#poolLeft').textContent = left;
 
@@ -402,6 +467,7 @@
       rolling = true;
       const stage = $('#stage');
       stage.classList.remove('is-won'); stage.classList.add('is-rolling');
+      SFX.start();
       $('#reelSub').textContent = `從 ${list.length} 人中抽出`;
       render();
 
@@ -413,13 +479,14 @@
         if (i >= total) return finish();
         let n;
         do n = list[randInt(list.length)]; while (list.length > 1 && n === last);
-        last = n; setReel(n);
+        last = n; setReel(n); SFX.tick(i / total);
         const t = i / total;
         setTimeout(step, REDUCED ? 120 : 40 + Math.pow(t, 3) * 420);
       };
       const finish = () => {
         setReel(winner);
         state.winners[prize.id] = winner;
+        markDrawn([winner]);
         state.log.push({ t: now(), msg: `${prize.tag}：${winner}` });
         save();
         rolling = false;
@@ -429,6 +496,7 @@
         active = firstOpen();
         render();
         confetti(prize.grand ? 260 : 150);
+        SFX.win(prize.grand);
       };
       step();
     }
@@ -436,10 +504,10 @@
     function redraw(id) {
       const w = state.winners[id];
       if (!w || rolling) return;
-      if (!confirm(`把「${w}」標成不在場，並重抽「${prizeOf(id).tag}」？`)) return;
+      if (!confirm(`「${w}」不在場、放棄「${prizeOf(id).tag}」，要重抽嗎？\n（${w} 不會回到名單，不能再被抽到）`)) return;
+      markDrawn([w]); SFX.redraw();
       delete state.winners[id]; delete SHEET_WINNERS[id];
-      if (!state.out.includes(w)) state.out.push(w);
-      state.log.push({ t: now(), msg: `${prizeOf(id).tag}：${w} 不在場，重抽` });
+      state.log.push({ t: now(), msg: `${prizeOf(id).tag}：${w} 未到，失去資格，重抽` });
       save();
       active = id;
       $('#stage').classList.remove('is-won');
@@ -503,13 +571,20 @@
       save(); render();
     });
     $('#btnReset').addEventListener('click', () => {
-      if (rolling || !confirm('清除所有得主與不在場標記，重新開始？')) return;
-      state = { winners: { ...SHEET_WINNERS }, out: [], log: [] }; save();
+      if (rolling || !confirm('全部重設會清除所有抽獎結果，抽中過的人也會回到名單。\n只在正式抽獎前測試時使用，確定要重設嗎？')) return;
+      state = { winners: { ...SHEET_WINNERS }, out: [], drawn: Object.values(SHEET_WINNERS), log: [] }; save();
       active = firstOpen();
       $('#stage').classList.remove('is-won');
       setReel('準備抽獎', true); $('#reelSub').textContent = '';
       render();
     });
+    $('#btnSound').addEventListener('click', () => {
+      soundOn = !soundOn;
+      try { localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off'); } catch (e) {}
+      syncSoundBtn();
+      if (soundOn) tone(880, .12, { vol: .12 });
+    });
+    syncSoundBtn();
     $('#btnFull').addEventListener('click', () => {
       if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.();
     });
