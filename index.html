@@ -292,6 +292,11 @@
     .cell.is-final { border-color: rgba(217, 183, 126, .45); background: linear-gradient(160deg, var(--gold-soft), transparent 70%), var(--solid); }
     .cell.is-final .pm-round { color: var(--gold-2); font-weight: 600; }
     .pm-notes { margin-top: 26px; }
+    .pm-pending { margin-top: 6px; padding: 28px 24px; border-radius: var(--r-lg); border: 1px dashed rgba(217, 183, 126, .45); background: linear-gradient(115deg, var(--gold-soft), transparent 60%); text-align: center; font-size: 14px; line-height: 1.8; color: var(--text-2); }
+    .pm-pending strong { color: var(--text); font-weight: 600; }
+    .pm-pending .muted { font-size: 12.5px; margin-top: 4px; }
+    .pm-pending-tag { display: inline-flex; align-items: center; height: 28px; padding: 0 14px; margin-bottom: 12px; border-radius: 999px; font-size: 12.5px; letter-spacing: .12em; color: var(--gold-2); border: 1px solid rgba(217, 183, 126, .45); background: var(--gold-soft); }
+    .pm-admin-note { margin: 4px 0 12px; padding: 8px 14px; border-radius: 12px; font-size: 12.5px; color: var(--gold-2); border: 1px solid rgba(217, 183, 126, .35); background: var(--gold-soft); }
     .pm-notes h3 { font-size: 14px; font-weight: 500; margin-bottom: 10px; }
     .pm-note { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--text-2); }
     .pm-note .mono { color: var(--gold); font-size: 12px; }
@@ -724,7 +729,7 @@
       <dl class="spec reveal" style="--i:2">
         <div><dt>日期</dt><dd>115 年 12 月 7 日（一）<small>葉羽運動球館</small></dd></div>
         <div><dt>開賽</dt><dd class="big" id="specStart">08:30</dd><small id="specSetup">08:15 起場佈、簽到</small></div>
-        <div><dt>場次</dt><dd class="big"><span id="specTotal">65</span> 場</dd><small>上午循環賽 · 下午另有 <span id="specPmTotal">31</span> 場淘汰賽</small></div>
+        <div><dt>場次</dt><dd class="big"><span id="specTotal">65</span> 場</dd><small id="specPmLine">上午循環賽 · 下午另有 <span id="specPmTotal">31</span> 場淘汰賽</small></div>
         <div><dt>預計完賽</dt><dd class="big" id="specFinish">16:30</dd><small id="specFinishSub">上午 12:30 · 不含頒獎</small></div>
       </dl>
 
@@ -775,11 +780,17 @@
           <div><div class="eyebrow">Afternoon · 決賽時刻表</div><h2 id="pmTitle">下午場淘汰賽</h2></div>
           <div class="tt-hint" id="pmHint"></div>
         </div>
+        <div class="pm-pending" id="pmPending" hidden>
+          <div class="pm-pending-tag">待確認</div>
+          <p>下午淘汰賽對戰組合依上午循環賽名次與抽籤決定，<strong>完整賽程由大會於 <span class="pm-reveal-time">13:10</span> 公告</strong>。</p>
+          <p class="muted">屆時本頁會自動顯示下午場時刻表，請留意現場廣播。</p>
+        </div>
+        <div class="pm-admin-note" id="pmAdminNote" hidden>管理員預覽 · 一般使用者目前看到「待確認」，<span class="pm-reveal-time">13:10</span> 自動公開</div>
         <div class="tt-wrap" id="pmWrap">
           <table class="tt"><thead id="pmHead"></thead><tbody id="pmBody"></tbody></table>
         </div>
         <div class="tt-m" id="pmMobile"></div>
-        <div class="pm-notes">
+        <div class="pm-notes" id="pmNotesBlock">
           <h3>可能連打提醒（視晉級結果而定）</h3>
           <div id="pmNotes"></div>
         </div>
@@ -1312,7 +1323,22 @@
       renderPM();
       renderCourts();
     }
+    /* ---------- 下午場公告前顯示「待確認」 ----------
+       PM_REVEAL 之前一般使用者只看到待確認；管理員看得到完整內容方便核對。時間到自動公開（仍持續與試算表同步）。 */
+    const PM_REVEAL = '13:10';
+    function pmRevealed() { const n = clockNow(); return n.mode === 'after' || (n.mode === 'day' && n.min >= toMin(PM_REVEAL)); }
+    let pmShownKey = '';
+    function checkPmReveal() {
+      const key = `${pmRevealed()}|${isAdmin()}`;
+      if (key !== pmShownKey) { pmShownKey = key; updatePmSpec(); renderPM(); }
+    }
     function renderPM() {
+      const open = pmRevealed(), show = open || isAdmin();
+      document.querySelectorAll('.pm-reveal-time').forEach(e => { e.textContent = PM_REVEAL; });
+      $('#pmPending').hidden = show;
+      $('#pmAdminNote').hidden = open || !show;
+      $('#pmWrap').hidden = !show; $('#pmMobile').hidden = !show; $('#pmNotesBlock').hidden = !show;
+      if (!show) { $('#pmHint').innerHTML = `<span>待確認 · 完整賽程 ${PM_REVEAL} 公告</span>`; return; }
       const P = DATA.pm, courts = ttCourt ? [ttCourt] : [1, 2, 3, 4, 5];
       $('#pmHead').innerHTML = `<tr><th class="slot-h">時段</th>${courts.map(c => `<th>場地 ${c}</th>`).join('')}</tr>`;
       const fin = c => /冠軍|季軍/.test(c.round);
@@ -1375,6 +1401,7 @@
     function syncAdminUI() {
       const btn = $('#btnSim');
       if (btn) btn.hidden = !isAdmin();
+      if (typeof checkPmReveal === 'function' && $('#pmPending')) checkPmReveal();
     }
 
     function syncSimUI() {
@@ -1540,10 +1567,11 @@
       else if (now.min < toMin(first)) txt = `${now.sim ? '模擬 ' : '今日 '}${first} 開賽 · 現在 ${fmtMin(now.min)}`;
       else if (playing) { mode = 'live'; txt = `${now.sim ? '模擬時間' : '即時'} ${fmtMin(now.min)} · ${playing} 面場地比賽中`; }
       else if (now.min >= toMin(DATA.pm.finish)) { mode = 'end'; txt = `今日賽程已結束 · ${fmtMin(now.min)}`; }
-      else if (now.min >= toMin(DATA.event.finish) + 15) { mode = 'pre'; txt = `上午循環賽結束 · 下午 ${DATA.pm.start} 淘汰賽，請見下方決賽時刻表`; }
+      else if (now.min >= toMin(DATA.event.finish) + 15) { mode = 'pre'; txt = pmRevealed() ? `上午循環賽結束 · 下午 ${DATA.pm.start} 淘汰賽，請見下方決賽時刻表` : `上午循環賽結束 · 下午淘汰賽賽程 ${PM_REVEAL} 公告`; }
       else { mode = 'live'; txt = `${now.sim ? '模擬時間' : '即時'} ${fmtMin(now.min)} · 換場中`; }
       if (ls.dataset.mode !== mode) ls.dataset.mode = mode;
       $('#liveStatusText').textContent = txt;
+      checkPmReveal();
     }
 
     /* ---------- 選手查詢 ---------- */
@@ -1810,9 +1838,11 @@
     try { const c = JSON.parse(localStorage.getItem(PM_KEY) || 'null'); if (c && Array.isArray(c.slots) && c.slots.length && c.start && c.finish) DATA.pm = c; } catch (e) {}
     let pmSig = JSON.stringify(DATA.pm), pmErr = '';
     function updatePmSpec() {
-      const a = $('#specPmTotal'), b = $('#specFinish');
-      if (a) a.textContent = DATA.pm.total;
-      if (b) b.textContent = DATA.pm.finish;
+      const line = $('#specPmLine'), b = $('#specFinish'), sub = $('#specFinishSub');
+      const open = pmRevealed();
+      if (line) line.innerHTML = open ? `上午循環賽 · 下午另有 <span id="specPmTotal">${DATA.pm.total}</span> 場淘汰賽` : `上午循環賽 · 下午淘汰賽 ${PM_REVEAL} 公告`;
+      if (b) b.textContent = open ? DATA.pm.finish : '待確認';
+      if (sub) sub.textContent = open ? `上午 ${DATA.event.finish} · 不含頒獎` : `上午 ${DATA.event.finish} · 下午賽程 ${PM_REVEAL} 公告`;
     }
     async function syncPM() {
       try {
@@ -2131,7 +2161,6 @@
       $('#specSetup').textContent = `${DATA.event.setup[0]} 起場佈、簽到`;
       $('#specTotal').textContent = MATCHES.length;
       updatePmSpec();
-      $('#specFinishSub').textContent = `上午 ${DATA.event.finish} · 不含頒獎`;
       $('#quickChips').innerHTML = DUALS.slice(0, 12).map(n => `<button class="chip" data-player="${esc(n)}">${esc(n)}</button>`).join('');
       $('#playerList').innerHTML = [...PLAYERS].sort((x, y) => x.localeCompare(y, 'zh-Hant')).map(n => `<option value="${esc(n)}"></option>`).join('');
       renderQuickTrack();
